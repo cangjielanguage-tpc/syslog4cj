@@ -1,0 +1,16 @@
+.vscode
+.vnext
+
+*-lock.json
+.cjpm-history
+cjpm.lock
+
+.cache
+target
+build
+output
+unittest
+
+*.macrocall
+
+*_test_params.cj
