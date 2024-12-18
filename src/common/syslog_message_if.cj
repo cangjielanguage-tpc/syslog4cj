@@ -1,4 +1,4 @@
-package syslog4cj
+package syslog4cj.common
 
 /**
  * SyslogMessageIF 提供了所有 Syslog4j 事件实现的通用接口。

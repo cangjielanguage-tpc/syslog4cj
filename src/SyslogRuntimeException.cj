@@ -1,10 +1,9 @@
 package syslog4cj
 
 /**
-*SyslogRuntimeException 是 RuntimeException 的扩展，通常由 Syslog4j 中的大多数类抛出。
-*/
-public class SyslogRuntimeException <:Exception {
-    private static let  serialVersionUID : Int64= 7278123987654320379
+ * SyslogRuntimeException 是 RuntimeException 的扩展，通常由 Syslog4j 中的大多数类抛出。
+ */
+public class SyslogRuntimeException <: Exception {
 
     /**
      * 构造一个默认的 SyslogRuntimeException 实例，默认异常信息为空。
@@ -17,5 +16,9 @@ public class SyslogRuntimeException <:Exception {
      */
     public init(message: String) {
         super(message)
+    }
+
+    public override func getClassName() {
+        return "SyslogRuntimeException"
     }
 }

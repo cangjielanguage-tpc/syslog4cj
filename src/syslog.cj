@@ -4,6 +4,7 @@ import syslog4cj.common.SyslogIF
 import syslog4cj.common.SyslogConfigIF
 import syslog4cj.impl.net.tcp.TCPNetSyslogConfig
 import syslog4cj.impl.net.udp.UDPNetSyslogConfig
+import syslog4cj.constants.*
 import std.collection.HashMap
 import std.sync.ReentrantMutex
 

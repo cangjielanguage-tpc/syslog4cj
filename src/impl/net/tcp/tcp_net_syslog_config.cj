@@ -2,8 +2,9 @@ package syslog4cj.impl.net.tcp
 
 import syslog4cj.common.SyslogConfigIF
 
-public class TCPNetSyslogConfig <: SyslogConfigIF{
-    public override func createNewInstance(){
+// TODO
+public class TCPNetSyslogConfig <: SyslogConfigIF {
+    public override func createNewInstance() {
         return TCPNetSyslog()
     }
 }

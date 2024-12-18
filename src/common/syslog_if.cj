@@ -1,24 +1,24 @@
-package syslog4cj
+package syslog4cj.common
 
 import std.time.DateTime
 
 /**
  * SyslogIF 提供了一个公共接口，用于所有 Syslog4j 客户端实现。
  */
-public interface SyslogIF <: SyslogConstants {
+public interface SyslogIF {
     func initialize(protocol: String, config: SyslogConfigIF): Unit
 
     func getProtocol(): String
 
     func getConfig(): SyslogConfigIF
 
-    func backLog(level: Int32, message: String, reasonThrowable: Throwable): Unit
+    func backLog(level: Int64, message: String, reasonThrowable: Exception): Unit
 
-    func backLog(level: Int32, message: String, reason: String): Unit
+    func backLog(level: Int64, message: String, reason: String): Unit
 
-    func log(level: Int32, message: String): Unit
+    func log(level: Int64, message: String): Unit
 
-    func log(level: Int32, message: String, datetime: DateTime): Unit
+    func log(level: Int64, message: String, datetime: DateTime): Unit
 
     func debug(message: String): Unit
 
@@ -36,9 +36,9 @@ public interface SyslogIF <: SyslogConstants {
 
     func emergency(message: String): Unit
 
-    func log(level: Int32, message: SyslogMessageIF): Unit
+    func log(level: Int64, message: SyslogMessageIF): Unit
 
-    func log(level: Int32, message: SyslogMessageIF, datetime: DateTime): Unit
+    func log(level: Int64, message: SyslogMessageIF, datetime: DateTime): Unit
 
     func debug(message: SyslogMessageIF): Unit
 
