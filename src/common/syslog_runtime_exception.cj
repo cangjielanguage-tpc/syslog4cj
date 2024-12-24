@@ -1,4 +1,4 @@
-package syslog4cj
+package syslog4cj.common
 
 /**
  * SyslogRuntimeException 是 RuntimeException 的扩展，通常由 Syslog4j 中的大多数类抛出。

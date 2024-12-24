@@ -9,7 +9,7 @@ import syslog4cj.impl.message.structured.StructuredSyslogMessage
 import syslog4cj.impl.message.processor.SyslogMessageProcessor
 import syslog4cj.impl.message.processor.structured.StructuredSyslogMessageProcessor
 import syslog4cj.common.SyslogMessageIF
-import syslog4cj.SyslogRuntimeException
+import syslog4cj.common.SyslogRuntimeException
 import syslog4cj.constants.*
 import std.sync.ReentrantMutex
 import std.collection.ArrayList
@@ -260,7 +260,7 @@ public abstract class AbstractSyslog <: SyslogIF {
     protected func write(messageProcessor: SyslogMessageProcessorIF, level: Int64, message: String, header: String): Unit {
         let _config = this.syslogConfig.getOrThrow()
         let h = header.toArray()
-        let m = header.toArray()
+        let m = message.toArray()
 
         var mLength = m.size
 
@@ -379,11 +379,15 @@ public abstract class AbstractSyslog <: SyslogIF {
         }
     }
 
-    public func getWriter(): AbstractSyslogWriter
+    public func getWriter(): ?AbstractSyslogWriter
     public func returnWriter(syslogWriter: AbstractSyslogWriter): Unit
 
     public func createWriterThread(syslogWriter: AbstractSyslogWriter) {
-        // TODO
+        let future = spawn {
+            syslogWriter.run()
+        }
+        syslogWriter.setThread(future)
+        return future
     }
 
     public func createWriter(): ?AbstractSyslogWriter {

@@ -2,7 +2,7 @@
 
 [package]
   cjc-version = "0.55.3"
-  compile-option = ""
+  compile-option = "-Woff unused"
   description = "nothing here"
   link-option = ""
   name = "syslog4cj"
@@ -10,5 +10,5 @@
   override-compile-option = ""
   src-dir = ""
   target-dir = ""
-  version = "1.0.0"
-  package-configuration = {}
+  version = "0.0.1"
+  [package.package-configuration]

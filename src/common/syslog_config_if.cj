@@ -9,11 +9,11 @@ public interface SyslogConfigIF {
 
     func setFacility(facilityName: String): Unit
 
-    func getPort(): Int64
+    func getPort(): UInt16
 
-    func setPort(port: Int64): Unit
+    func setPort(port: UInt16): Unit
 
-    func getLocalName(): String
+    func getLocalName(): ?String
 
     func setLocalName(localName: String): Unit
 
@@ -61,7 +61,7 @@ public interface SyslogConfigIF {
 
     func insertMessageModifier(index: Int64, messageModifier: SyslogMessageModifierIF): Unit
 
-    func removeMessageModifier(messageModifier: SyslogMessageModifierIF): Unit
+    func removeMessageModifier(index:Int64): Unit
 
     func removeAllMessageModifiers(): Unit
 
@@ -69,7 +69,7 @@ public interface SyslogConfigIF {
 
     func insertBackLogHandler(index: Int64, backLogHandler: SyslogBackLogHandlerIF): Unit
 
-    func removeBackLogHandler(backLogHandler: SyslogBackLogHandlerIF): Unit
+    func removeBackLogHandler(index:Int64): Unit
 
     func removeAllBackLogHandlers(): Unit
 }

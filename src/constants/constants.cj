@@ -4,31 +4,42 @@ public const TCP = "tcp"
 public const UDP = "udp"
 public const UNIX_SYSLOG = "unix_syslog"
 public const UNIX_SOCKET = "unix_socket"
-
+public const STRUCTURED_DATA_NILVALUE = "-"
+public const STRUCTURED_DATA_EMPTY_VALUE = "[0@0]"
+public const STRUCTURED_DATA_APP_NAME_DEFAULT_VALUE = "unknown"
+public const STRUCTURED_DATA_PROCESS_ID_DEFAULT_VALUE = STRUCTURED_DATA_NILVALUE
+public const SEND_LOCAL_NAME_DEFAULT_VALUE = "unknow"
+public const SYSLOG_DATEFORMAT = "MMM d HH:mm:ss "
+public const SYSLOG_DATEFORMAT_STRUCTURED = "yyyy-MM-ddTHH:mm:ssOO"
+public const SYSLOG_HOST_DEFAULT = "localhost"
+public const SYSLOG_PORT_DEFAULT = 514u16
+public const SYSLOG_BUFFER_SIZE = 1024
+public const MAX_QUEUE_SIZE_DEFAULT = -1
 public const SEND_LOCAL_NAME_DEFAULT = true
 public const SEND_LOCAL_TIMESTAMP_DEFAULT = true
 public const CACHE_HOST_ADDRESS_DEFAULT = true
-
 public const INCLUDE_IDENT_IN_MESSAGE_MODIFIER_DEFAULT = false
 public const THROW_EXCEPTION_ON_INITIALIZE_DEFAULT = true
 public const THROW_EXCEPTION_ON_WRITE_DEFAULT = false
 public const USE_STRUCTURED_DATA_DEFAULT = false
-
-
 public const SPLIT_MESSAGE_BEGIN_TEXT_DEFAULT = "..."
 public const SPLIT_MESSAGE_END_TEXT_DEFAULT = "..."
-public const  TRUNCATE_MESSAGE_DEFAULT = false
-
+public const TRUNCATE_MESSAGE_DEFAULT = false
+public const TCP_DELIMITER_SEQUENCE_DEFAULT = "\n"
+public const TCP_PERSISTENT_CONNECTION_DEFAULT = true
+public const TCP_SO_LINGER_DEFAULT = true
+public const TCP_SO_LINGER_SECONDS_DEFAULT = 1
+public const TCP_KEEP_ALIVE_DEFAULT = true
+public const TCP_REUSE_ADDRESS_DEFAULT = true
+public const TCP_SET_BUFFER_SIZE_DEFAULT = true
+public const TCP_FRESH_CONNECTION_INTERVAL_DEFAULT = -1
 public const MAX_MESSAGE_LENGTH_DEFAULT = 1024
 public const MAX_MESSAGE_LENGTH_RFC5424 = 2048
-
 public const THREADED_DEFAULT = true
-public const THREAD_LOOP_INTERVAL_DEFAULT= 500
-
-
+public const THREAD_LOOP_INTERVAL_DEFAULT = 500
 public const WRITE_RETRIES_DEFAULT = 2
 public const MAX_SHUTDOWN_WAIT_DEFAULT = 30000
-
+public const SHUTDOWN_INTERVAL = 100
 public const FACILITY_KERN = 0
 public const FACILITY_USER = 1 << 3
 public const FACILITY_MAIL = 2 << 3
@@ -41,7 +52,6 @@ public const FACILITY_UUCP = 8 << 3
 public const FACILITY_CRON = 9 << 3
 public const FACILITY_AUTHPRIV = 10 << 3
 public const FACILITY_FTP = 11 << 3
-
 public const FACILITY_NTP = 12 << 3
 public const FACILITY_AUDIT = 13 << 3
 public const FACILITY_ALERT = 14 << 3
@@ -54,8 +64,6 @@ public const FACILITY_LOCAL4 = 20 << 3
 public const FACILITY_LOCAL5 = 21 << 3
 public const FACILITY_LOCAL6 = 22 << 3
 public const FACILITY_LOCAL7 = 23 << 3
-
-
 public const LEVEL_DEBUG = 7
 public const LEVEL_INFO = 6
 public const LEVEL_NOTICE = 5
@@ -64,9 +72,5 @@ public const LEVEL_ERROR = 3
 public const LEVEL_CRITICAL = 2
 public const LEVEL_ALERT = 1
 public const LEVEL_EMERGENCY = 0
-
-
 public const IDENT_SUFFIX_DEFAULT = ": "
-
-
 public const SYSLOG_FACILITY_DEFAULT = FACILITY_USER

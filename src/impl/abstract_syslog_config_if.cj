@@ -29,7 +29,11 @@ public interface AbstractSyslogConfigIF <: SyslogConfigIF {
 
     func getThreadLoopInterval(): Duration
 
-    func setThreadLoopInterval(threadLoopInterval: Duration): Unit
+    func setThreadLoopInterval(threadLoopInterval: Int64): Unit
+
+    func getMaxShutdownWait(): Int64
+
+    func setMaxShutdownWait(maxShutdownWait: Int64): Unit
 
     func getWriteRetries(): Int64
 

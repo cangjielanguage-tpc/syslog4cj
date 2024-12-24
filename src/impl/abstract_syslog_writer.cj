@@ -1,11 +1,13 @@
 package syslog4cj.impl
 
-import syslog4cj.SyslogRuntimeException
+import syslog4cj.common.SyslogRuntimeException
 import syslog4cj.constants.LEVEL_INFO
 import std.collection.LinkedList
 import std.sync.ReentrantMutex
 
 public abstract class AbstractSyslogWriter {
+    protected let lock = ReentrantMutex()
+
     protected var syslog: ?AbstractSyslog = None
 
     protected var queuedMessages: ?LinkedList<Array<Byte>> = None
@@ -17,7 +19,7 @@ public abstract class AbstractSyslogWriter {
 
     protected var isShutdown = false
 
-    public func initialize(abstractSyslog: AbstractSyslog) {
+    public open func initialize(abstractSyslog: AbstractSyslog) {
         this.syslog = abstractSyslog
 
         this.syslogConfig = (this.syslog.getOrThrow().getConfig() as AbstractSyslogConfigIF).getOrThrow()

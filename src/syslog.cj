@@ -2,6 +2,7 @@ package syslog4cj
 
 import syslog4cj.common.SyslogIF
 import syslog4cj.common.SyslogConfigIF
+import syslog4cj.common.SyslogRuntimeException
 import syslog4cj.impl.net.tcp.TCPNetSyslogConfig
 import syslog4cj.impl.net.udp.UDPNetSyslogConfig
 import syslog4cj.constants.*
@@ -12,7 +13,7 @@ import std.sync.ReentrantMutex
  * 提供单例的Syslog客户端实现
  */
 public class Syslog {
-    private static let LOCK = ReentrantMutex()
+    private static let lock = ReentrantMutex()
 
     private static let instances = HashMap<String, SyslogIF>()
     private static let instancesLock = ReentrantMutex()
@@ -22,7 +23,7 @@ public class Syslog {
     }
 
     public static func initialize(): Unit {
-        synchronized(LOCK) {
+        synchronized(lock) {
             createInstance(UDP, UDPNetSyslogConfig())
             createInstance(TCP, TCPNetSyslogConfig())
             initUnix()
@@ -81,7 +82,7 @@ public class Syslog {
     }
 
     public static func shutdown() {
-        synchronized(LOCK) {
+        synchronized(lock) {
             for ((protocol, syslog) in instances) {
                 syslog.shutdown()
             }
@@ -91,7 +92,7 @@ public class Syslog {
     }
 
     public static func destroyInstance(protocol: String) {
-        synchronized(LOCK) {
+        synchronized(lock) {
             let _protocol = protocol.toAsciiLower()
             if (instances.contains(_protocol)) {
                 let syslog = instances[_protocol]
