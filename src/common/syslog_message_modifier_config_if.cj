@@ -9,7 +9,7 @@ public interface SyslogMessageModifierConfigIF {
 
     func setPrefix(prefix: String): Unit
 
-    func getSuffix(): Unit
+    func getSuffix(): String
 
     func setSuffix(suffix: String): Unit
 }
