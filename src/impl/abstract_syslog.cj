@@ -208,7 +208,7 @@ public abstract class AbstractSyslog <: SyslogIF {
         }
     }
 
-    public func log(messageProcessor: SyslogMessageProcessorIF, level: Int64, message: String) {
+    public open func log(messageProcessor: SyslogMessageProcessorIF, level: Int64, message: String) {
         var _message = ""
         let _config = this.syslogConfig.getOrThrow()
 

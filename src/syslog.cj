@@ -8,6 +8,10 @@ import syslog4cj.impl.net.udp.UDPNetSyslogConfig
 import syslog4cj.constants.*
 import std.collection.HashMap
 import std.sync.ReentrantMutex
+@When[os != "Windows"]
+import syslog4cj.impl.unix.*
+@When[os != "Windows"]
+import syslog4cj.impl.unix.socket.*
 
 /**
  * 提供单例的Syslog客户端实现
