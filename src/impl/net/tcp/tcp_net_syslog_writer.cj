@@ -5,13 +5,15 @@ import syslog4cj.impl.AbstractSyslog
 import syslog4cj.common.SyslogRuntimeException
 import syslog4cj.constants.SHUTDOWN_INTERVAL
 import std.net.TcpSocket
+import std.net.StreamingSocket
+import std.io.OutputStream
 import std.net.IPAddress
 import std.net.IPSocketAddress
 import std.net.SocketKeepAliveConfig
 import std.time.DateTime
 import std.sync.ReentrantMutex
 
-public class TCPNetSyslogWriter <: AbstractSyslogWriter {
+public open class TCPNetSyslogWriter <: AbstractSyslogWriter {
     protected var tcpNetSyslog: ?TCPNetSyslog = None
 
     protected var socket: ?TcpSocket = None
@@ -30,7 +32,11 @@ public class TCPNetSyslogWriter <: AbstractSyslogWriter {
         this.tcpNetSyslogConfig = (this.tcpNetSyslog.getOrThrow().getConfig() as TCPNetSyslogConfigIF)
     }
 
-    protected func createSocket(hostAddress: IPAddress, port: UInt16, keepalive: Bool) {
+    protected open func getOutput(): OutputStream {
+        return this.socket.getOrThrow()
+    }
+
+    protected open func createSocket(hostAddress: IPAddress, port: UInt16, keepalive: Bool) {
         let newSocket = TcpSocket(IPSocketAddress(hostAddress, port))
         let _config = this.tcpNetSyslogConfig.getOrThrow()
 
@@ -96,23 +102,19 @@ public class TCPNetSyslogWriter <: AbstractSyslogWriter {
         let _config = this.tcpNetSyslogConfig.getOrThrow()
         while (attempts != -1 && attempts < (_config.getWriteRetries() + 1)) {
             try {
-                currentSocket = getSocket()
-
-                if (currentSocket.isNone()) {
+                currentSocket = getSocket().getOrThrow {
                     throw SyslogRuntimeException("No socket available")
                 }
-
-                let output = currentSocket.getOrThrow()
-
                 var frameHeader = ""
                 if (_config.isUseOctetCounting()) {
                     frameHeader = "${message.size} "
                 }
 
                 if (_config.isSetBufferSize()) {
-                    output.sendBufferSize = message.size + frameHeader.size
+                    currentSocket.getOrThrow().sendBufferSize = message.size + frameHeader.size
                 }
 
+                let output = getOutput()
                 output.write(frameHeader.toArray())
                 output.write(message)
 
@@ -128,7 +130,7 @@ public class TCPNetSyslogWriter <: AbstractSyslogWriter {
                 attempts = -1
 
                 if (!_config.isPersistentConnection()) {
-                    closeSocket(output)
+                    closeSocket(currentSocket)
                 }
             } catch (ioe: Exception) {
                 attempts++

@@ -4,7 +4,7 @@ import syslog4cj.impl.net.AbstractNetSyslogConfig
 import syslog4cj.impl.AbstractSyslogWriter
 import syslog4cj.constants.*
 
-public class TCPNetSyslogConfig <: AbstractNetSyslogConfig & TCPNetSyslogConfigIF {
+public open class TCPNetSyslogConfig <: AbstractNetSyslogConfig & TCPNetSyslogConfigIF {
     public override func createNewInstance() {
         return TCPNetSyslog()
     }
@@ -28,37 +28,27 @@ public class TCPNetSyslogConfig <: AbstractNetSyslogConfig & TCPNetSyslogConfigI
 
     private var useOctetCounting: Bool = false
 
-    protected func initialize() {
-        //
-    }
-
     public init() {
-        initialize()
     }
 
     public init(facility: Int64, host: String, port: UInt16) {
         super(facility, host, port)
-        initialize()
     }
 
     public init(facility: Int64, host: String) {
         super(facility, host)
-        initialize()
     }
 
     public init(facility: Int64) {
         super(facility)
-        initialize()
     }
 
     public init(host: String, port: UInt16) {
         super(host, port)
-        initialize()
     }
 
     public init(host: String) {
         super(host)
-        initialize()
     }
 
     public func getDelimiterSequence() {
@@ -137,7 +127,7 @@ public class TCPNetSyslogConfig <: AbstractNetSyslogConfig & TCPNetSyslogConfigI
         return this.useOctetCounting
     }
 
-    public override func createSyslogWriter() {
+    public open override func createSyslogWriter() {
         return TCPNetSyslogWriter() as AbstractSyslogWriter
     }
 }
