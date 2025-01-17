@@ -6,6 +6,9 @@ import syslog4cj.common.SyslogUtility
 import std.sync.ReentrantMutex
 import std.net.IPAddress
 
+/**
+ * 抽象的网络Syslog实现类
+ */
 public abstract class AbstractNetSyslog <: AbstractSyslog {
     protected static let cachedHostAddressSyncObject = ReentrantMutex()
 
@@ -13,6 +16,9 @@ public abstract class AbstractNetSyslog <: AbstractSyslog {
 
     protected var netSyslogConfig: ?AbstractNetSyslogConfigIF = None
 
+    /**
+     * 初始化网络Syslog配置
+     */
     protected open func initialize() {
         try {
             this.netSyslogConfig = (this.syslogConfig.getOrThrow() as AbstractNetSyslogConfigIF).getOrThrow()
@@ -22,7 +28,8 @@ public abstract class AbstractNetSyslog <: AbstractSyslog {
     }
 
     /**
-     * @return Returns an object of InetAddress of the local host, using caching if so directed.
+     * 获取本地主机的ip地址，使用缓存（如果配置了缓存）
+     * @return 本地主机的ip地址
      */
     public func getHostAddress(): IPAddress {
         let hostAddress: IPAddress

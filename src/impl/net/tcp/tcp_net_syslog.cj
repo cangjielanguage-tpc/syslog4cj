@@ -7,6 +7,9 @@ import syslog4cj.impl.net.AbstractNetSyslog
 import syslog4cj.impl.AbstractSyslogWriter
 import std.sync.ReentrantMutex
 
+/**
+ * TCPNetSyslog类
+ */
 public class TCPNetSyslog <: AbstractNetSyslog {
     private let lock = ReentrantMutex()
 
@@ -14,6 +17,9 @@ public class TCPNetSyslog <: AbstractNetSyslog {
 
     protected var tcpNetSyslogConfig: ?TCPNetSyslogConfigIF = None
 
+    /**
+     * 初始化
+     */
     public override func initialize() {
         super.initialize()
 
@@ -24,10 +30,19 @@ public class TCPNetSyslog <: AbstractNetSyslog {
         }
     }
 
+    /**
+     * 获取日志Writer
+     * @return 日志Writer
+     */
     public func getWriter(): ?AbstractSyslogWriter {
         return getWriter(true)
     }
 
+    /**
+     * 获取日志Writer
+     * @param create 是否创建
+     * @return 日志Writer
+     */
     public func getWriter(create: Bool): ?AbstractSyslogWriter {
         synchronized(lock) {
             if (this.writer.isSome() || !create) {
@@ -44,6 +59,11 @@ public class TCPNetSyslog <: AbstractNetSyslog {
         }
     }
 
+    /**
+     * 写入日志
+     * @param level 日志级别
+     * @param message 日志消息
+     */
     protected override func write(level: Int64, message: Array<Byte>): Unit {
         let syslogWriter = getWriter().getOrThrow()
 
@@ -60,16 +80,26 @@ public class TCPNetSyslog <: AbstractNetSyslog {
         }
     }
 
+    /**
+     * 刷新
+     */
     public override func flush(): Unit {
         let syslogWriter = getWriter(false)
         syslogWriter?.flush()
     }
 
+    /**
+     * 关闭
+     */
     public func shutdown(): Unit {
         let syslogWriter = getWriter(false)
         syslogWriter?.shutdown()
     }
 
+    /**
+     * 归还日志Writer
+     * @param syslogWriter 日志Writer
+     */
     public func returnWriter(syslogWriter: AbstractSyslogWriter) {
         //
     }

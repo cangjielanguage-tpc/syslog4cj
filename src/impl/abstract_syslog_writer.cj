@@ -5,6 +5,9 @@ import syslog4cj.constants.LEVEL_INFO
 import std.collection.LinkedList
 import std.sync.ReentrantMutex
 
+/**
+ * 抽象的SyslogWriter
+ */
 public abstract class AbstractSyslogWriter {
     protected let lock = ReentrantMutex()
 
@@ -19,6 +22,10 @@ public abstract class AbstractSyslogWriter {
 
     protected var isShutdown = false
 
+    /**
+     * 初始化Syslog写入器
+     * @param abstractSyslog 抽象的Syslog实例
+     */
     public open func initialize(abstractSyslog: AbstractSyslog) {
         this.syslog = abstractSyslog
 
@@ -35,6 +42,11 @@ public abstract class AbstractSyslogWriter {
         }
     }
 
+    /**
+     * 将消息加入队列
+     * @param level 日志级别
+     * @param message 日志消息
+     */
     public func queue(level: Int64, message: Array<Byte>) {
         synchronized(this.queuedMessagesLock) {
             let maxQueueSize = this.syslogConfig.getOrThrow().getMaxQueueSize()
@@ -47,22 +59,46 @@ public abstract class AbstractSyslogWriter {
         }
     }
 
+    /**
+     * 设置线程
+     * @param thread 线程
+     */
     public func setThread(thread: Future<Unit>) {
         this.thread = thread
     }
 
+    /**
+     * 检查是否有线程
+     * @return 是否有线程
+     */
     public func hasThread() {
         return this.thread.isSome()
     }
 
+    /**
+     * 写入日志消息
+     * @param message 日志消息
+     */
     public func write(message: Array<Byte>): Unit
 
+    /**
+     * 刷新日志消息
+     */
     public func flush(): Unit
 
+    /**
+     * 关闭写入器
+     */
     public func shutdown(): Unit
 
+    /**
+     * 运行完成后的处理
+     */
     protected func runCompleted(): Unit
 
+    /**
+     * 运行写入
+     */
     public func run(): Unit {
         while (!this.isShutdown || !this.queuedMessages.getOrThrow().isEmpty()) {
             var queuedMessagesCopy: ?LinkedList<Array<Byte>> = None

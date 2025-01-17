@@ -4,11 +4,26 @@ import syslog4cj.constants.*
 import std.net.IPAddress
 import std.net.IPv4Address
 
+/**
+* 提供了一些通用的工具方法。
+*/
 public class SyslogUtility {
+    /**
+     * 获取facility值
+     * @param name facility名称
+     * @return facility值
+     */
     public static func getFacility(name: String) {
+        // TODO
         return 0
     }
 
+    /**
+     * 获取指定主机的IP地址
+     * @param host 主机名
+     * @return IP地址
+     * @throws SyslogRuntimeException 如果主机名无法解析
+     */
     public static func getInetAddress(host: String): IPAddress {
         let ips = IPAddress.resolve(host)
         if (ips.isEmpty()) {
@@ -17,6 +32,10 @@ public class SyslogUtility {
         return ips[0]
     }
 
+    /**
+     * 获取本地主机名
+     * @return 本地主机名
+     */
     public static func getLocalName(): String {
         try {
             return IPv4Address.localhost.hostName ?? SEND_LOCAL_NAME_DEFAULT_VALUE
@@ -25,6 +44,11 @@ public class SyslogUtility {
         }
     }
 
+    /**
+     * 获取facility对应的字符串
+     * @param syslogFacility facility值
+     * @return facility字符串
+     */
     public static func getFacilityString(syslogFacility: Int64): String {
         if (FACILITY_KERN == syslogFacility) {
             return "kern"
@@ -79,6 +103,11 @@ public class SyslogUtility {
         }
     }
 
+    /**
+     * 获取日志级别对应的值
+     * @param levelName 日志级别名称
+     * @return 日志级别值
+     */
     public static func getLevel(levelName: String) {
         let _levelName = levelName.trimAscii().toAsciiUpper()
 
@@ -103,6 +132,11 @@ public class SyslogUtility {
         }
     }
 
+    /**
+     * 获取日志级别对应的字符串
+     * @param level 日志级别值
+     * @return 日志级别字符串
+     */
     public static func getLevelString(level: Int64) {
         if (LEVEL_DEBUG == level) {
             return "DEBUG"

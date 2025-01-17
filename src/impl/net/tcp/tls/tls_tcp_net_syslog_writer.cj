@@ -10,14 +10,27 @@ import std.net.IPSocketAddress
 import net.tls.TlsSocket
 import net.tls.TlsSession
 
+/**
+ * TlsTCPNetSyslogWriter实现类
+ */
 public class TlsTCPNetSyslogWriter <: TCPNetSyslogWriter {
     protected var tlsSocket: ?TlsSocket = None
     protected var tlsSession: ?TlsSession = None
 
+    /**
+     * 获取输出流
+     * @return 输出流
+     */
     public override func getOutput() {
         return tlsSocket.getOrThrow()
     }
 
+    /**
+     * 创建 Socket 连接
+     * @param hostAddress 主机地址
+     * @param port 端口号
+     * @param keepalive 是否保持连接
+     */
     public override func createSocket(hostAddress: IPAddress, port: UInt16, keepalive: Bool) {
         let config = (this.tcpNetSyslog.getOrThrow().getConfig() as TlsTCPNetSyslogConfig).getOrThrow {
             SyslogRuntimeException("config must be TlsTCPNetSyslogConfig")

@@ -43,13 +43,9 @@ public class UnixSocketSyslog <: AbstractSyslog {
                 if (this.fd == -1) {
                     return
                 }
-                let addr = UnixSocketAddress(config.getPath()).getAddressBytes()
-                let cAddr = LibC.malloc<Byte>(count: addr.size)
-                for (i in 0..addr.size) {
-                    (cAddr + i).write(addr[i])
-                }
-                let c = connect(this.fd, cAddr, Int32(addr.size))
-                LibC.free(cAddr)
+                let addr = acquireArrayRawData(UnixSocketAddress(config.getPath()).getAddressBytes())
+                let c = connect(this.fd, addr.pointer, Int32(addr.array.size))
+                releaseArrayRawData(addr)
                 if (c == -1) {
                     close(this.fd)
                     this.fd = -1
@@ -66,12 +62,9 @@ public class UnixSocketSyslog <: AbstractSyslog {
             return
         }
         unsafe {
-            let buffer = LibC.malloc<Byte>(count: message.size)
-            for (i in 0..message.size) {
-                (buffer + i).write(message[i])
-            }
-            write(this.fd, buffer, Int32(message.size))
-            LibC.free(buffer)
+            let buffer = acquireArrayRawData(message)
+            write(this.fd, buffer.pointer, Int32(message.size))
+            releaseArrayRawData(buffer)
         }
     }
 

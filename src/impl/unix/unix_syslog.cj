@@ -8,7 +8,7 @@ import std.sync.ReentrantMutex
 
 @When[os != "Windows"]
 foreign {
-    func openlog(ident: CPointer<Byte>, option: Int32, facility: Int32): Unit
+    func openlog(ident: CString, option: Int32, facility: Int32): Unit
 
     func syslog(priority: Int32, format: CString, message: CString): Unit
 
@@ -46,23 +46,13 @@ public class UnixSyslog <: AbstractSyslog {
 
             if (!openlogCalled) {
                 let ident = config.getIdent()
-                var identBuffer = CPointer<Byte>()
-                if (!ident.isAsciiBlank()) {
-                    identBuffer = LibC.malloc<Byte>(count: ident.size + 1)
-                    unsafe {
-                        var p = identBuffer
-                        for (b in ident) {
-                            p.write(b)
-                            p = p + 1
-                        }
-                        p.write(0)
-                    }
-                }
+                var identBuffer = CString(CPointer<Byte>())
                 unsafe {
-                    openlog(identBuffer, Int32(config.getOption()), Int32(currentFacility))
-                    if (identBuffer.isNotNull()) {
-                        LibC.free(identBuffer)
+                    if (!ident.isAsciiBlank()) {
+                        identBuffer = LibC.mallocCString(ident)
                     }
+                    openlog(identBuffer, Int32(config.getOption()), Int32(currentFacility))
+                    LibC.free(identBuffer)
                 }
                 openlogCalled = true
             }

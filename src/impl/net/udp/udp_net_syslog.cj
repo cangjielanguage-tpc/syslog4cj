@@ -9,16 +9,26 @@ import std.net.SocketException
 import std.net.IPSocketAddress
 import std.sync.ReentrantMutex
 
+/**
+ * UDPNetSyslog类
+ */
 public class UDPNetSyslog <: AbstractNetSyslog {
     private let lock = ReentrantMutex()
 
     protected var socket: ?UdpSocket = None
 
+    /**
+     * 初始化
+     */
     public override func initialize(): Unit {
         super.initialize()
         createDatagramSocket(true)
     }
 
+    /**
+     * 创建数据报套接字
+     * @param initialize 是否初始化
+     */
     protected func createDatagramSocket(initialize: Bool) {
         synchronized(lock) {
             try {
@@ -41,16 +51,27 @@ public class UDPNetSyslog <: AbstractNetSyslog {
         }
     }
 
+    /**
+     * 刷新
+     */
     public override func flush() {
         shutdown()
         createDatagramSocket(true)
     }
 
+    /**
+     * 关闭
+     */
     public override func shutdown() {
         this.socket?.close()
         this.socket = None
     }
 
+    /**
+     * 写入日志
+     * @param level 日志级别
+     * @param message 日志消息
+     */
     public override func write(level: Int64, message: Array<Byte>) {
         if (this.socket.isNone()) {
             createDatagramSocket(false)
@@ -70,10 +91,18 @@ public class UDPNetSyslog <: AbstractNetSyslog {
         }
     }
 
+    /**
+     * 获取日志Writer
+     * @return 日志Writer
+     */
     public override func getWriter(): ?AbstractSyslogWriter {
         return None
     }
 
+    /**
+     * 归还日志Writer
+     * @param syslogWriter 日志Writer
+     */
     public func returnWriter(syslogWriter: AbstractSyslogWriter) {
         //
     }

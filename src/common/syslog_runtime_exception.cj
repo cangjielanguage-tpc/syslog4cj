@@ -18,6 +18,10 @@ public class SyslogRuntimeException <: Exception {
         super(message)
     }
 
+    /**
+     * 获取异常类名
+     * @return 异常类名
+     */
     public override func getClassName() {
         return "SyslogRuntimeException"
     }

@@ -13,6 +13,9 @@ import std.net.SocketKeepAliveConfig
 import std.time.DateTime
 import std.sync.ReentrantMutex
 
+/**
+ * TCPNetSyslogWriter类
+ */
 public open class TCPNetSyslogWriter <: AbstractSyslogWriter {
     protected var tcpNetSyslog: ?TCPNetSyslog = None
 
@@ -22,20 +25,38 @@ public open class TCPNetSyslogWriter <: AbstractSyslogWriter {
 
     protected var lastSocketCreationTimeMs = 0
 
+    /**
+     * 构造函数
+     */
     public init() {
         //
     }
 
+    /**
+     * 初始化
+     * @param abstractSyslog Syslog实例
+     */
     public override func initialize(abstractSyslog: AbstractSyslog) {
         super.initialize(abstractSyslog)
         this.tcpNetSyslog = (abstractSyslog as TCPNetSyslog)
         this.tcpNetSyslogConfig = (this.tcpNetSyslog.getOrThrow().getConfig() as TCPNetSyslogConfigIF)
     }
 
+    /**
+     * 获取输出流
+     * @return 输出流
+     */
     protected open func getOutput(): OutputStream {
         return this.socket.getOrThrow()
     }
 
+    /**
+     * 创建套接字
+     * @param hostAddress 主机地址
+     * @param port 端口号
+     * @param keepalive 是否保持连接
+     * @return TcpSocket实例
+     */
     protected open func createSocket(hostAddress: IPAddress, port: UInt16, keepalive: Bool) {
         let newSocket = TcpSocket(IPSocketAddress(hostAddress, port))
         let _config = this.tcpNetSyslogConfig.getOrThrow()
@@ -51,6 +72,10 @@ public open class TCPNetSyslogWriter <: AbstractSyslogWriter {
         return newSocket
     }
 
+    /**
+     * 获取套接字
+     * @return TcpSocket实例
+     */
     protected func getSocket() {
         if (this.socket.isSome()) {
             let freshConnectionInterval = this.tcpNetSyslogConfig.getOrThrow().getFreshConnectionInterval()
@@ -80,6 +105,10 @@ public open class TCPNetSyslogWriter <: AbstractSyslogWriter {
         return this.socket
     }
 
+    /**
+     * 关闭套接字
+     * @param socketToClose 要关闭的套接字
+     */
     protected func closeSocket(socketToClose: ?TcpSocket) {
         if (socketToClose.isNone()) {
             return
@@ -96,6 +125,10 @@ public open class TCPNetSyslogWriter <: AbstractSyslogWriter {
         }
     }
 
+    /**
+     * 写入日志
+     * @param message 日志消息
+     */
     public override func write(message: Array<Byte>) {
         var currentSocket: ?TcpSocket = None
         var attempts = 0
@@ -143,6 +176,9 @@ public open class TCPNetSyslogWriter <: AbstractSyslogWriter {
         }
     }
 
+    /**
+     * 刷新
+     */
     public func flush(): Unit {
         synchronized(lock) {
             if (this.socket.isNone()) {
@@ -158,6 +194,9 @@ public open class TCPNetSyslogWriter <: AbstractSyslogWriter {
         }
     }
 
+    /**
+     * 关闭
+     */
     public func shutdown(): Unit {
         synchronized(lock) {
             this.isShutdown = true
@@ -193,6 +232,9 @@ public open class TCPNetSyslogWriter <: AbstractSyslogWriter {
         }
     }
 
+    /**
+     * 运行完成
+     */
     protected func runCompleted() {
         closeSocket(this.socket)
     }

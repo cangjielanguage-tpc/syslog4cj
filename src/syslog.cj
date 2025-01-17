@@ -26,6 +26,9 @@ public class Syslog {
         initialize()
     }
 
+    /**
+     * 初始化Syslog实例
+     */
     public static func initialize(): Unit {
         synchronized(lock) {
             createInstance(UDP, UDPNetSyslogConfig())
@@ -34,6 +37,9 @@ public class Syslog {
         }
     }
 
+    /**
+     * 初始化Unix相关的Syslog实例
+     */
     @When[os != "Windows"]
     private static func initUnix(): Unit {
         createInstance(UNIX_SYSLOG, UnixSyslogConfig())
@@ -43,6 +49,12 @@ public class Syslog {
     @When[os == "Windows"]
     private static func initUnix(): Unit {}
 
+    /**
+     * 获取指定协议的Syslog实例
+     * @param protocol 协议名称
+     * @return 对应的Syslog实例
+     * @throws SyslogRuntimeException 如果实例不存在
+     */
     public static func getInstance(protocol: String): ?SyslogIF {
         let _protocol = protocol.toAsciiLower()
 
@@ -66,6 +78,12 @@ public class Syslog {
         return None
     }
 
+    /**
+     * 创建指定协议的Syslog实例
+     * @param protocol 协议名称
+     * @param config 配置对象
+     * @return 创建的Syslog实例
+     */
     public static func createInstance(protocol: String, config: SyslogConfigIF): ?SyslogIF {
         if (protocol.trimAscii() == "") {
             return None
@@ -81,10 +99,18 @@ public class Syslog {
         }
     }
 
+    /**
+     * 检查指定协议的Syslog实例是否存在
+     * @param protocol 协议名称
+     * @return 是否存在
+     */
     public static func exists(protocol: String) {
         return instances.contains(protocol)
     }
 
+    /**
+     * 关闭所有Syslog实例
+     */
     public static func shutdown() {
         synchronized(lock) {
             for ((protocol, syslog) in instances) {
@@ -95,6 +121,10 @@ public class Syslog {
         }
     }
 
+    /**
+     * 销毁指定协议的Syslog实例
+     * @param protocol 协议名称
+     */
     public static func destroyInstance(protocol: String) {
         synchronized(lock) {
             let _protocol = protocol.toAsciiLower()
@@ -109,6 +139,10 @@ public class Syslog {
         }
     }
 
+    /**
+     * 销毁指定的Syslog实例
+     * @param syslog Syslog实例
+     */
     public static func destroyInstance(syslog: SyslogIF) {
         destroyInstance(syslog.getProtocol())
     }
