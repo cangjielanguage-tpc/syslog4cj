@@ -1,4 +1,4 @@
-package syslog4cj.server
+package syslog4cj.server.net
 
 /**
  * SyslogServerIF 提供了所有 Syslog 服务器实现的公共接口。
@@ -10,7 +10,7 @@ public interface SyslogServerIF {
      * @param protocol 要使用的协议（如 UDP 或 TCP）。
      * @param config 配置接口，包含服务器的配置信息。
      */
-    func initialize(protocol: String, config:? SyslogServerConfigIF): Unit
+    func initialize(protocol: String, config: ?SyslogServerConfigIF): Unit
 
     /**
      * 获取当前 Syslog 服务器使用的协议。
@@ -22,7 +22,7 @@ public interface SyslogServerIF {
      * 获取当前 Syslog 服务器的配置对象。
      * @return 返回 SyslogServerConfigIF 类型的配置对象
      */
-    func getConfig():? SyslogServerConfigIF
+    func getConfig(): ?SyslogServerConfigIF
 
     /**
      * 启动 Syslog 服务器的运行任务。
@@ -33,7 +33,7 @@ public interface SyslogServerIF {
      * 获取与该服务器实例相关联的线程。
      * @return 返回当前服务器实例的线程对象。
      */
-    func getThread():? Thread
+    func getThread(): ?Thread
 
     /**
      * 设置与该服务器实例相关联的线程。

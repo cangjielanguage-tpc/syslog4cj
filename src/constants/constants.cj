@@ -1,5 +1,7 @@
 package syslog4cj.constants
 
+import std.collection.concat
+
 public const TCP = "tcp"
 public const UDP = "udp"
 public const UNIX_SYSLOG = "unix_syslog"
@@ -76,3 +78,9 @@ public const IDENT_SUFFIX_DEFAULT = ": "
 public const SYSLOG_FACILITY_DEFAULT = FACILITY_USER
 public const SYSLOG_MESSAGE_MODIFIER_PREFIX_DEFAULT = " {"
 public const SYSLOG_MESSAGE_MODIFIER_SUFFIX_DEFAULT = "}"
+public const SERVER_SHUTDOWN_WAIT_DEFAULT = 500
+public const USE_DAEMON_THREAD_DEFAULT = true
+public const THREAD_PRIORITY_DEFAULT = -1
+public const TCP_MAX_ACTIVE_SOCKETS_DEFAULT = 0
+public const TCP_MAX_ACTIVE_SOCKETS_BEHAVIOR_DEFAULT: Byte = 0
+public const SERVER_SOCKET_BACKLOG_DEFAULT = 50

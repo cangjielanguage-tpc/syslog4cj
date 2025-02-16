@@ -1,9 +1,10 @@
-package syslog4cj.server
+package syslog4cj.server.net
 
 import std.reflect.ClassTypeInfo
 import std.time.DateTime
 import std.net.SocketAddress
 import std.collection.ArrayList
+import std.time.DateTimeFormat
 
 /**
  * SyslogServerConfigIF 提供一个通用的、可扩展的配置接口，供所有实现 SyslogServerIF 的类使用,
@@ -32,13 +33,13 @@ public interface SyslogServerConfigIF {
      * 获取服务器的端口号。
      * @return 服务器的端口号
      */
-    func getPort(): Int64
+    func getPort(): UInt16
 
     /**
      * 设置服务器的端口号。
      * @param port 服务器的端口号
      */
-    func setPort(port: Int64): Unit
+    func setPort(port: UInt16): Unit
 
     ////关于是否使用守护线程，仓颉的线程部分未看到守护线程相关内容
     //func isUseDaemonThread(): Bool
@@ -60,7 +61,7 @@ public interface SyslogServerConfigIF {
      * 获取事件处理器列表。
      * @return 事件处理器列表
      */
-    func getEventHandlers(): ArrayList<Object>   //原来是List , Object可能需要换下
+    func getEventHandlers(): ArrayList<SyslogServerEventHandlerIF>
 
     /**
      * 获取服务器关闭时等待的时间（毫秒）。
@@ -114,19 +115,19 @@ public interface SyslogServerConfigIF {
      * 获取日期时间格式化器对象，用于格式化日志的时间戳。
      * @return 日期时间格式化器对象
      */
-    func getDateTimeFormatter(): Object
+    func getDateTimeFormatter(): ?DateTimeFormat
 
     /**
      * 设置日期时间格式化器，用于格式化日志的时间戳。
      * @param dateTimeFormatter 日期时间格式化器对象
      */
-    func setDateTimeFormatter(dateTimeFormatter: Object): Unit
+    func setDateTimeFormatter(dateTimeFormatter: DateTimeFormat): Unit
 }
 
 /**
  * SyslogServerEventHandlerIF 提供 syslog 服务器事件处理器，提供用于处理 Syslog 服务器事件的接口。
  */
-public interface SyslogServerEventHandlerIF {
+public interface SyslogServerEventHandlerIF <: Hashable & Equatable<SyslogServerEventHandlerIF> {
     func initialize(syslogServer: SyslogServerIF): Unit
 
     func destroy(syslogServer: SyslogServerIF): Unit
@@ -147,7 +148,7 @@ public interface SyslogServerEventIF {
 
     func setFacility(facility: Int64): Unit
 
-    func getDate(): DateTime
+    func getDate(): ?DateTime
 
     func setDate(date: DateTime): Unit
 
@@ -173,13 +174,13 @@ public interface SyslogServerEventIF {
  * 此接口适用于那些希望在会话级别上响应 Syslog 事件（如客户端连接、数据处理和连接关闭）的应用程序。
  */
 public interface SyslogServerSessionEventHandlerIF <: SyslogServerEventHandlerIF {
-    func sessionOpened(syslogServer: SyslogServerIF, socketAddress: SocketAddress): Object
+    func sessionOpened(syslogServer: SyslogServerIF, socketAddress: ?SocketAddress): ?Object
 
-    func event(session: Object, syslogServer: SyslogServerIF, socketAddress: SocketAddress, event: SyslogServerEventIF): Unit
+    func event(session: Object, syslogServer: SyslogServerIF, socketAddress: ?SocketAddress, event: SyslogServerEventIF): Unit
 
-    func exception(session: Object, syslogServer: SyslogServerIF, socketAddress: SocketAddress, exception: Exception): Unit
+    func exception(session: ?Object, syslogServer: SyslogServerIF, socketAddress: ?SocketAddress, exception: Exception): Unit
 
-    func sessionClosed(session: Object, syslogServer: SyslogServerIF, socketAddress: SocketAddress, timeout: Bool): Unit
+    func sessionClosed(session: Object, syslogServer: SyslogServerIF, socketAddress: ?SocketAddress, timeout: Bool): Unit
 }
 
 /**

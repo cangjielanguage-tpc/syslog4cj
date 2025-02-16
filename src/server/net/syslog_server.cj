@@ -1,7 +1,8 @@
-package syslog4cj.server
+package syslog4cj.server.net
 
-import syslog4cj.common.SyslogVersion
+//import syslog4cj.common.SyslogVersion
 import syslog4cj.common.SyslogRuntimeException
+import syslog4cj.constants.THREAD_LOOP_INTERVAL_DEFAULT
 import std.collection.HashMap
 import std.net.StreamingSocket
 import std.collection.concurrent.NonBlockingQueue
@@ -11,12 +12,11 @@ import std.reflect.ClassTypeInfo
 
 
 
+
 /**
  *SyslogServer 用于管理和创建不同协议（如 TCP 或 UDP）的 Syslog 服务器实例。使用单例模式来保证全局只有一个 SyslogServer 的实例。
  */
 public class SyslogServer {
-    private static let serialVersionUID : Int64= -2260889360828258602
-
     private static var SUPPRESS_RUNTIME_EXCEPTIONS :Bool= false
 
     private static let mtx = ReentrantMutex()    
@@ -33,13 +33,13 @@ public class SyslogServer {
     //     //
     // }
 
-    /**
-    *获取当前syslog库的版本。
-     * @return 当前syslog库的版本
-     */
-    public static func getVersion() : String{
-        return SyslogVersion.VERSION
-    }
+    // /**
+    // *获取当前syslog库的版本。
+    //  * @return 当前syslog库的版本
+    //  */
+    // public static func getVersion() : String{
+    //     return SyslogVersion.VERSION
+    // }
 
 
     /**
@@ -180,7 +180,7 @@ public class SyslogServer {
 
         var server : SyslogServerIF = getThreadedInstance(protocol);
 
-        return server;
+        return server
     }
 
     /**
@@ -196,7 +196,7 @@ public class SyslogServer {
 
         synchronized(mtx){
             if (instances.contains(_protocol)) {
-            SyslogUtility.sleep(SyslogConstants.THREAD_LOOP_INTERVAL_DEFAULT)
+            sleep(THREAD_LOOP_INTERVAL_DEFAULT*Duration.millisecond)
 
             var syslogServer : SyslogServerIF = (instances[_protocol] as SyslogServerIF).getOrThrow()
 
@@ -228,7 +228,7 @@ public class SyslogServer {
         
         synchronized(mtx){
             if (instances.contains(protocol)) {
-            SyslogUtility.sleep(SyslogConstants.THREAD_LOOP_INTERVAL_DEFAULT);
+            sleep(THREAD_LOOP_INTERVAL_DEFAULT*Duration.millisecond)
 
             try {
                 syslogServer.getOrThrow().shutdown();
@@ -264,6 +264,6 @@ public class SyslogServer {
     }
 
     public static func sysylogServerMain(args:Array<String>) : Unit {
-        SyslogServerMain.main(args);
+        main(args)
     }
 }
