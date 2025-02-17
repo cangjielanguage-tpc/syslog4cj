@@ -146,10 +146,10 @@ public open class TCPNetSyslogServer <: AbstractSyslogServer {
 
                 if (socket.isSome()) {
                     var handler = TCPNetSyslogSocketHandler(this.sessions, this, socket.getOrThrow())
-
-                    var t : Thread= new Thread(handler);
-
-                    t.start()
+                    
+                    var fur=spaw{
+                      handler.run()
+                    }
                 }
 
             } catch (se:SocketException) {
