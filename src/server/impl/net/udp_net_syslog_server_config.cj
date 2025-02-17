@@ -1,4 +1,4 @@
-package syslog4cj.server.net
+package syslog4cj.server.impl.net
 
 import syslog4cj.constants.SYSLOG_BUFFER_SIZE
 import std.reflect.ClassTypeInfo

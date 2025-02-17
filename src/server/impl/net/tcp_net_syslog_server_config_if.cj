@@ -1,6 +1,6 @@
-package syslog4cj.server.net
+package syslog4cj.server.impl.net
 
-import std.unicode.UnicodeExtension
+import syslog4cj.server.common.SyslogServerConfigIF
 
 public const MAX_ACTIVE_SOCKETS_BEHAVIOR_REJECT: Byte = 1
 public const MAX_ACTIVE_SOCKETS_BEHAVIOR_BLOCK: Byte = 0

@@ -1,5 +1,13 @@
-package syslog4cj.server.net
+package syslog4cj.server.impl.net
 
+import syslog4cj.common.SyslogRuntimeException
+import syslog4cj.constants.SERVER_SOCKET_BACKLOG_DEFAULT
+import syslog4cj.constants.THREAD_LOOP_INTERVAL_DEFAULT
+import syslog4cj.server.common.SyslogServerConfigIF
+import syslog4cj.server.common.SyslogServerIF
+import syslog4cj.server.common.SyslogServerEventIF
+import syslog4cj.server.impl.AbstractSyslogServer
+import syslog4cj.server.impl.TcpSessions
 import std.net.TcpServerSocket
 import std.net.TcpSocket
 import std.net.IPAddress
@@ -9,9 +17,6 @@ import std.net.SocketException
 import std.sync.ReentrantMutex
 import std.io.StringReader
 import std.io.IOException
-import syslog4cj.common.SyslogRuntimeException
-import syslog4cj.constants.SERVER_SOCKET_BACKLOG_DEFAULT
-import syslog4cj.constants.THREAD_LOOP_INTERVAL_DEFAULT
 
 public open class TCPNetSyslogServer <: AbstractSyslogServer {
     protected  var serverSocket :? TcpServerSocket= None
@@ -79,7 +84,7 @@ public open class TCPNetSyslogServer <: AbstractSyslogServer {
         }
 
         if (this.thread.isSome()) {
-            this.thread.getOrThrow().cancel()   //是不是要用future<>用来控制线程
+            // this.thread.getOrThrow().cancel()   //是不是要用future<>用来控制线程
             this.thread = None
         }
     }
@@ -145,9 +150,9 @@ public open class TCPNetSyslogServer <: AbstractSyslogServer {
                 }
 
                 if (socket.isSome()) {
-                    var handler = TCPNetSyslogSocketHandler(this.sessions, this, socket.getOrThrow())
+                    let handler = TCPNetSyslogSocketHandler(this.sessions, this, socket.getOrThrow())
                     
-                    var fur=spaw{
+                    var fur = spawn{
                       handler.run()
                     }
                 }

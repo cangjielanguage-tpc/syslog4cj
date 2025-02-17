@@ -1,4 +1,4 @@
-package syslog4cj.server.net
+package syslog4cj.server.impl.net
 
 import net.tls.TlsServerConfig
 import std.fs.File

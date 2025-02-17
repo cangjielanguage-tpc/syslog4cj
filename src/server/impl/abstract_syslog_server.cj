@@ -1,16 +1,20 @@
-package syslog4cj.server.net
+package syslog4cj.server.impl
 
+import syslog4cj.server.impl.event.StructuredSyslogServerEvent
+import syslog4cj.server.impl.event.SyslogServerEvent
+import syslog4cj.server.common.SyslogServerIF
+import syslog4cj.server.common.SyslogServerConfigIF
+import syslog4cj.server.common.SyslogServerEventIF
+import syslog4cj.server.common.SyslogServerEventHandlerIF
+import syslog4cj.server.common.SyslogServerSessionEventHandlerIF
+import syslog4cj.server.common.SyslogServerSessionlessEventHandlerIF
 import std.net.SocketAddress
 import std.net.UdpSocket
-import std.ast.Node
 import std.collection.Map
 import std.sync.*
 import std.collection.HashMap
 import std.net.TcpSocket
-import std.collection.EquatableCollection
 import std.net.TcpServerSocket
-// import syslog4cj.server.impl.event.StructuredSyslogServerEvent
-// import syslog4cj.server.impl.event.SyslogServerEvent
 
 public abstract class AbstractSyslogServer <: SyslogServerIF {
     protected var syslogProtocol: String = String.empty

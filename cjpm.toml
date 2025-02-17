@@ -6,7 +6,7 @@
   description = "nothing here"
   link-option = ""
   name = "syslog4cj"
-  output-type = "executable"
+  output-type = "dynamic"
   override-compile-option = ""
   src-dir = ""
   target-dir = ""

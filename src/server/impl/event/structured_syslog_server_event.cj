@@ -1,4 +1,4 @@
-package syslog4cj.server.event
+package syslog4cj.server.impl.event
 
 import syslog4cj.constants.*
 import std.time.DateTime

@@ -1,4 +1,4 @@
-package syslog4cj.server.net
+package syslog4cj.server.common
 
 /**
  * SyslogServerIF 提供了所有 Syslog 服务器实现的公共接口。

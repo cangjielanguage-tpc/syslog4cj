@@ -1,13 +1,15 @@
-package syslog4cj.server.net
+package syslog4cj.server.impl.net
 
+import syslog4cj.common.SyslogUtility
+import syslog4cj.constants.SYSLOG_BUFFER_SIZE
+import syslog4cj.server.common.SyslogServerEventIF
+import syslog4cj.server.impl.AbstractSyslogServer
 import std.net.UdpSocket
 import std.net.SocketAddress
 import std.net.IPSocketAddress
 import std.net.SocketException
 import std.net.IPAddress
 import std.io.IOException
-import syslog4cj.common.SyslogUtility
-import syslog4cj.constants.SYSLOG_BUFFER_SIZE
 
 public class UDPNetSyslogServer <: AbstractSyslogServer {
     protected var ds: ?UdpSocket = None

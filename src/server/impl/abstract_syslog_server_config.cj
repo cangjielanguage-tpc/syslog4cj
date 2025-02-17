@@ -1,10 +1,12 @@
-package syslog4cj.server.net
+package syslog4cj.server.impl
 
+import syslog4cj.constants.*
+import syslog4cj.server.common.SyslogServerConfigIF
+import syslog4cj.server.common.SyslogServerEventHandlerIF
 import std.reflect.ClassTypeInfo
 import std.reflect.TypeInfo
 import std.collection.ArrayList
 import std.time.DateTimeFormat
-import syslog4cj.constants.*
 
 /**AbstractSyslogServerConfig 提供了 SyslogServerConfigIF 配置接口的基础抽象实现。*/
 public abstract class AbstractSyslogServerConfig <: SyslogServerConfigIF {

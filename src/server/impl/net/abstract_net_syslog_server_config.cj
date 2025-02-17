@@ -1,6 +1,7 @@
-package syslog4cj.server.net
+package syslog4cj.server.impl.net
 
 import syslog4cj.constants.SYSLOG_PORT_DEFAULT
+import syslog4cj.server.impl.AbstractSyslogServerConfig
 
 public abstract class AbstractNetSyslogServerConfig <: AbstractSyslogServerConfig {
     protected var host: String = String.empty

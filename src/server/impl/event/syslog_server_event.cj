@@ -1,8 +1,7 @@
-package syslog4cj.server.event
+package syslog4cj.server.impl.event
 
-import syslog4cj.server.SyslogServerEventIF
+import syslog4cj.server.common.SyslogServerEventIF
 import std.time.DateTime
-import std.ast.Node
 import std.time.TimeZone
 import std.net.SocketAddress
 import std.collection.concurrent.NonBlockingQueue
