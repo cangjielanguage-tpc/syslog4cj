@@ -1,6 +1,7 @@
 package syslog4cj.server.impl.net
 
 import syslog4cj.constants.SYSLOG_BUFFER_SIZE
+import syslog4cj.server.common.SyslogServerIF
 import std.reflect.ClassTypeInfo
 import std.reflect.TypeInfo
 
@@ -37,7 +38,15 @@ public class UDPNetSyslogServerConfig <: AbstractNetSyslogServerConfig {
         this.maxMessageSize = maxMessageSize
     }
 
-    public func getSyslogServerClass(): ClassTypeInfo {
-        return TypeInfo.of(this)
+    // public func getSyslogServerClass(): ClassTypeInfo {
+    //     return TypeInfo.of(this)
+    // }
+
+    /**
+     * 创建 syslog server 实例
+     * @return syslog server 实例
+     */
+    public func createSyslogServer(): SyslogServerIF {
+        return UDPNetSyslogServer()
     }
 }

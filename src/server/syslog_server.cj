@@ -75,7 +75,7 @@ public class SyslogServer {
      * @throws SyslogRuntimeException 传入协议对应 SyslogServer 实例不存在，产生运行时异常。
      */
     public static func getInstance(protocol: String): ?SyslogServerIF {
-        var syslogProtocol: String = protocol.toAsciiTitle()
+        var syslogProtocol: String = protocol.toAsciiLower()
 
         if (instances.contains(syslogProtocol)) {
             return instances[syslogProtocol] as SyslogServerIF
@@ -133,27 +133,28 @@ public class SyslogServer {
             return None;
         }
 
-        var syslogProtocol = protocol.toAsciiLower()
+        let syslogProtocol = protocol.toAsciiLower()
 
-        var syslogServer: ?SyslogServerIF = None
+        let syslogServer: SyslogServerIF
 
         synchronized(mtx) {
             if (instances.contains(syslogProtocol)) {
-                throwRuntimeException("SyslogServer instance \"" + syslogProtocol + "\" already defined.");
-                return None;
+                throwRuntimeException("SyslogServer instance \"" + syslogProtocol + "\" already defined.")
+                return None
             }
 
             try {
-                var syslogClass: ClassTypeInfo = config.getSyslogServerClass()
-
-                syslogServer = syslogClass.construct(Array<Any>()) as SyslogServerIF
+                // var syslogClass: ClassTypeInfo = config.getSyslogServerClass()
+                // syslogServer = syslogClass.construct(Array<Any>()) as SyslogServerIF
+                // 仓颉中反射创建实例有问题，使用直接创建
+                syslogServer = config.createSyslogServer()
             } catch (e: Exception) {
                 throw SyslogRuntimeException(e.message)
             }
 
-            syslogServer.getOrThrow().initialize(syslogProtocol, config)
+            syslogServer.initialize(syslogProtocol, config)
 
-            instances.put(syslogProtocol, syslogServer.getOrThrow())
+            instances.put(syslogProtocol, syslogServer)
         }
 
         return syslogServer;

@@ -26,19 +26,11 @@ public open class TCPNetSyslogServer <: AbstractSyslogServer {
 
     protected var tcpNetSyslogServerConfig:?TCPNetSyslogServerConfigIF = None
 
-    public func initialize(protocol : String, config : SyslogServerConfigIF) : Unit {
-        this.syslogProtocol = protocol
-        this.syslogServerConfig = config
-        _initialize()
-    }
-    
-    public open func _initialize() : Unit {
+    public open func initialize() : Unit {
         this.tcpNetSyslogServerConfig = None
 
-        
         try {
-            this.tcpNetSyslogServerConfig = (this.syslogServerConfig as TCPNetSyslogServerConfigIF).getOrThrow()
-
+            this.tcpNetSyslogServerConfig = (this.syslogServerConfig.getOrThrow() as TCPNetSyslogServerConfigIF).getOrThrow()
         } catch ( ne:NoneValueException) {
             throw SyslogRuntimeException("config must be of type TCPNetSyslogServerConfig")
         }
@@ -84,6 +76,7 @@ public open class TCPNetSyslogServer <: AbstractSyslogServer {
         }
 
         if (this.thread.isSome()) {
+            // TODO
             // this.thread.getOrThrow().cancel()   //是不是要用future<>用来控制线程
             this.thread = None
         }
@@ -102,7 +95,7 @@ public open class TCPNetSyslogServer <: AbstractSyslogServer {
             //newServerSocket = factory.createServerSocket(this.syslogServerConfig.getPort(), this.tcpNetSyslogServerConfig.getBacklog(), inetAddress);
 
         } else {
-            newServerSocket = TcpServerSocket(bindAt:IPSocketAddress("",this.syslogServerConfig.getOrThrow().getPort()))
+            newServerSocket = TcpServerSocket(bindAt:IPSocketAddress("0.0.0.0",this.syslogServerConfig.getOrThrow().getPort()))
         }
 
         return newServerSocket.getOrThrow()
@@ -111,6 +104,7 @@ public open class TCPNetSyslogServer <: AbstractSyslogServer {
     public func run() : Unit{
         try {
             this.serverSocket = createServerSocket()
+            this.serverSocket.getOrThrow().bind()
             this._shutdown = false
 
         } catch (se:SocketException) {

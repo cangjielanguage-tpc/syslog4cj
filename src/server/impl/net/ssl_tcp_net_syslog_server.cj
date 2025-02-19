@@ -4,6 +4,8 @@ import net.tls.TlsServerConfig
 import std.fs.File
 import crypto.x509.{X509Certificate, PrivateKey}
 
+
+// TODO
 public class SSLTCPNetSyslogServer <: TCPNetSyslogServer {
     let certificatePath: String
     let certificateKeyPath: String
@@ -14,8 +16,8 @@ public class SSLTCPNetSyslogServer <: TCPNetSyslogServer {
         this.certificateKeyPath = certificateKeyPath
     }
 
-    public func _initialize(): Unit {
-        super._initialize()
+    public func initialize(): Unit {
+        super.initialize()
         let pem = File.readFrom(certificatePath).toString()
         let keyText = File.readFrom(certificateKeyPath).toString()
 

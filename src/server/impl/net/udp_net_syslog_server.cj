@@ -14,7 +14,7 @@ import std.io.IOException
 public class UDPNetSyslogServer <: AbstractSyslogServer {
     protected var ds: ?UdpSocket = None
 
-    public func _initialize(): Unit {
+    public func initialize(): Unit {
     }
 
     public func shutdown() {
@@ -51,34 +51,30 @@ public class UDPNetSyslogServer <: AbstractSyslogServer {
     public func run() {
         try {
             this.ds = createUdpSocket()
+            this.ds.getOrThrow().bind()
             this._shutdown = false
         } catch (se: SocketException) {
             return;
         }
 
         var receiveData: Array<Byte> = Array<Byte>(syslogBufferSize(), repeat: 0)
-
         handleInitialize(this)
-
         while (!this._shutdown) {
+            var remote: ?SocketAddress = None
+            var receivelength: Int64 = 0
             try {
-                var receivelength: Int64 = this.ds.getOrThrow().receive(receiveData)
+                (remote, receivelength) = this.ds.getOrThrow().receiveFrom(receiveData)
                 if (receivelength > 0) {
                     var event: SyslogServerEventIF = createEvent(this.getConfig().getOrThrow(), receiveData,
-                        receivelength, ds.getOrThrow().remoteAddress.getOrThrow())
-                    handleEvent(None, this, ds.getOrThrow(), event)
+                        receivelength, remote.getOrThrow())
+                    handleEvent(None, this, ds.getOrThrow(), remote, event)
                 }
             } catch (se: SocketException) {
-                var i: ?Int64 = None
-                if (!se.message.isEmpty()) {
-                    i = se.message.toAsciiLower().indexOf("socket closed")
-                }
-
-                if (i.isNone()) {
-                    handleException(None, this, ds.getOrThrow().remoteAddress.getOrThrow(), se)
+                if (se.message.indexOf("socket closed").isNone()) {
+                    handleException(None, this, remote, se)
                 }
             } catch (ioe: IOException) {
-                handleException(None, this, ds.getOrThrow().remoteAddress.getOrThrow(), ioe)
+                handleException(None, this, remote, ioe)
             }
         }
 

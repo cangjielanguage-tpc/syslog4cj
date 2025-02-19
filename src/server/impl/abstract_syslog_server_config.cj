@@ -1,6 +1,7 @@
 package syslog4cj.server.impl
 
 import syslog4cj.constants.*
+import syslog4cj.server.common.SyslogServerIF
 import syslog4cj.server.common.SyslogServerConfigIF
 import syslog4cj.server.common.SyslogServerEventHandlerIF
 import std.reflect.ClassTypeInfo
@@ -10,7 +11,9 @@ import std.time.DateTimeFormat
 
 /**AbstractSyslogServerConfig 提供了 SyslogServerConfigIF 配置接口的基础抽象实现。*/
 public abstract class AbstractSyslogServerConfig <: SyslogServerConfigIF {
-    public func getSyslogServerClass(): ClassTypeInfo
+
+    // public func getSyslogServerClass(): ClassTypeInfo
+    public func createSyslogServer(): SyslogServerIF
 
     protected var shutdownWait = SERVER_SHUTDOWN_WAIT_DEFAULT
 

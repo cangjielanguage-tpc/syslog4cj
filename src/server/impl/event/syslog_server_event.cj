@@ -42,7 +42,7 @@ public open class SyslogServerEvent <: SyslogServerEventIF {
         this.rawLength = message.size
         this.socketAddress = socketAddress
         this.message = message
-        //parse()
+        // parse()
     }
 
     public init(message: String, socketAddress: SocketAddress, sysLogServerTimeZone: TimeZone) {
@@ -157,6 +157,7 @@ public open class SyslogServerEvent <: SyslogServerEventIF {
         return mather.allCount() != 0
     }
 
+    // TODO
     //parsePriority()
     //除了无参构造函数外，构造后需调用此函数，parse函数不能放在open类构造函数里
     protected func parse(): Unit {

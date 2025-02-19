@@ -10,7 +10,7 @@ public interface SyslogServerIF {
      * @param protocol 要使用的协议（如 UDP 或 TCP）。
      * @param config 配置接口，包含服务器的配置信息。
      */
-    func initialize(protocol: String, config: ?SyslogServerConfigIF): Unit
+    func initialize(protocol: String, config: SyslogServerConfigIF): Unit
 
     /**
      * 获取当前 Syslog 服务器使用的协议。

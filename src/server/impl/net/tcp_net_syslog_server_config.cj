@@ -1,6 +1,7 @@
 package syslog4cj.server.impl.net
 
 import syslog4cj.constants.*
+import syslog4cj.server.common.SyslogServerIF
 import std.reflect.ClassTypeInfo
 import std.reflect.TypeInfo
 
@@ -38,9 +39,18 @@ public open class TCPNetSyslogServerConfig <: AbstractNetSyslogServerConfig & TC
         this.backlog = backlog
     }
 
-    public open func getSyslogServerClass(): ClassTypeInfo {
-        return TypeInfo.of(this)
+    // public open func getSyslogServerClass(): ClassTypeInfo {
+    //     return TypeInfo.of(this)
+    // }
+    
+    /**
+     * 创建 syslog server 实例
+     * @return syslog server 实例
+     */
+    public func createSyslogServer(): SyslogServerIF {
+        return TCPNetSyslogServer()
     }
+
 
     public func getTimeout() {
         return timeout

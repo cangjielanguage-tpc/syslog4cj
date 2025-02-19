@@ -9,11 +9,20 @@ import std.collection.ArrayList
  * 定义了与 Syslog 服务器的基本配置相关的操作，例如主机、端口、线程设置等。
  */
 public interface SyslogServerConfigIF {
+
+    // 仓颉中反射创建实例有问题，使用直接创建
+    // /**
+    //  * 获取 Syslog 服务器类的类型
+    //  * @return Syslog 服务器类的类详细信息
+    //  */
+    // func getSyslogServerClass(): ClassTypeInfo
+
     /**
-     * 获取 Syslog 服务器类的类型
-     * @return Syslog 服务器类的类详细信息
+     * 创建 syslog server 实例
+     * @return syslog server 实例
      */
-    func getSyslogServerClass(): ClassTypeInfo
+    func createSyslogServer(): SyslogServerIF
+
 
     /**
      * 获取服务器的主机名或 IP 地址。

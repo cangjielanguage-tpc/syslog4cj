@@ -15,6 +15,7 @@ import std.sync.*
 import std.collection.HashMap
 import std.net.TcpSocket
 import std.net.TcpServerSocket
+import std.reflect.TypeInfo
 
 public abstract class AbstractSyslogServer <: SyslogServerIF {
     protected var syslogProtocol: String = String.empty
@@ -23,10 +24,10 @@ public abstract class AbstractSyslogServer <: SyslogServerIF {
 
     protected var _shutdown: Bool = false
 
-    public func initialize(protocol: String, config: ?SyslogServerConfigIF): Unit {
+    public func initialize(protocol: String, config: SyslogServerConfigIF): Unit {
         this.syslogProtocol = protocol
         this.syslogServerConfig = config
-        _initialize()
+        initialize()
     }
 
     public func getProtocol(): String {
@@ -37,7 +38,7 @@ public abstract class AbstractSyslogServer <: SyslogServerIF {
         return this.syslogServerConfig
     }
 
-    public func _initialize(): Unit
+    public func initialize(): Unit
 
     public open func shutdown(): Unit {
         this._shutdown = true
@@ -228,11 +229,6 @@ public abstract class AbstractSyslogServer <: SyslogServerIF {
         handleEvent(sessions, syslogServer, socket, socket.remoteAddress, event)
     }
 
-    public static func handleEvent(sessions: ?UdpSessions, syslogServer: SyslogServerIF, socket: UdpSocket,
-        event: SyslogServerEventIF) {
-        handleEvent(sessions, syslogServer, socket, socket.remoteAddress.getOrThrow(), event)
-    }
-
     protected static func handleEvent(sessions: ?TcpSessions, syslogServer: SyslogServerIF, socket: ?TcpSocket,
         socketAddress: SocketAddress, event: SyslogServerEventIF) {
         var eventHandlers = syslogServer.getConfig().getOrThrow().getEventHandlers()
@@ -244,15 +240,14 @@ public abstract class AbstractSyslogServer <: SyslogServerIF {
             if (sessions.isSome() && socket.isSome()) {
                 session = sessions.getOrThrow().getSession(socket.getOrThrow(), eventHandler)
             }
-
             if (eventHandler is SyslogServerSessionEventHandlerIF) {
                 try {
-                    (eventHandler as SyslogServerSessionEventHandlerIF).getOrThrow().event(session.getOrThrow(),
-                        syslogServer, socketAddress, event)
+                    (eventHandler as SyslogServerSessionEventHandlerIF).getOrThrow().event(session, syslogServer,
+                        socketAddress, event)
                 } catch (e: Exception) {
                     try {
-                        (eventHandler as SyslogServerSessionEventHandlerIF).getOrThrow().exception(session.getOrThrow(),
-                            syslogServer, socketAddress, e)
+                        (eventHandler as SyslogServerSessionEventHandlerIF).getOrThrow().exception(session, syslogServer,
+                            socketAddress, e)
                     } catch (e: Exception) {
                         //
                     }
@@ -274,9 +269,8 @@ public abstract class AbstractSyslogServer <: SyslogServerIF {
     }
 
     protected static func handleEvent(sessions: ?UdpSessions, syslogServer: SyslogServerIF, socket: ?UdpSocket,
-        socketAddress: SocketAddress, event: SyslogServerEventIF) {
+        socketAddress: ?SocketAddress, event: SyslogServerEventIF) {
         var eventHandlers = syslogServer.getConfig().getOrThrow().getEventHandlers()
-
         for (i in 0..eventHandlers.size) {
             var eventHandler = eventHandlers[i]
 
@@ -284,15 +278,15 @@ public abstract class AbstractSyslogServer <: SyslogServerIF {
             if (sessions.isSome() && socket.isSome()) {
                 session = sessions.getOrThrow().getSession(_UdpSocket(socket.getOrThrow()), eventHandler)
             }
-
             if (eventHandler is SyslogServerSessionEventHandlerIF) {
+                
                 try {
-                    (eventHandler as SyslogServerSessionEventHandlerIF).getOrThrow().event(session.getOrThrow(),
-                        syslogServer, socketAddress, event)
+                    (eventHandler as SyslogServerSessionEventHandlerIF).getOrThrow().event(session, syslogServer,
+                        socketAddress, event)
                 } catch (e: Exception) {
                     try {
-                        (eventHandler as SyslogServerSessionEventHandlerIF).getOrThrow().exception(session.getOrThrow(),
-                            syslogServer, socketAddress, e)
+                        (eventHandler as SyslogServerSessionEventHandlerIF).getOrThrow().exception(session, syslogServer,
+                            socketAddress, e)
                     } catch (e: Exception) {
                         //
                     }
@@ -300,7 +294,7 @@ public abstract class AbstractSyslogServer <: SyslogServerIF {
             } else if (eventHandler is SyslogServerSessionlessEventHandlerIF) {
                 try {
                     (eventHandler as SyslogServerSessionlessEventHandlerIF).getOrThrow().event(syslogServer,
-                        socketAddress, event)
+                        socketAddress.getOrThrow(), event)
                 } catch (e: Exception) {
                     try {
                         (eventHandler as SyslogServerSessionlessEventHandlerIF).getOrThrow().exception(syslogServer,
@@ -313,13 +307,11 @@ public abstract class AbstractSyslogServer <: SyslogServerIF {
         }
     }
 
-    public static func handleException(session: ?Object, syslogServer: SyslogServerIF, socketAddress: SocketAddress,
+    public static func handleException(session: ?Object, syslogServer: SyslogServerIF, socketAddress: ?SocketAddress,
         exception: Exception) {
         var eventHandlers = syslogServer.getConfig().getOrThrow().getEventHandlers()
-
         for (i in 0..eventHandlers.size) {
-            var eventHandler = eventHandlers.get(i)
-
+            var eventHandler = eventHandlers[i]
             if (eventHandler is SyslogServerSessionEventHandlerIF) {
                 try {
                     (eventHandler as SyslogServerSessionEventHandlerIF).getOrThrow().exception(session, syslogServer,
@@ -412,16 +404,16 @@ public class TcpSessions {
         return handlerMap
     }
 
-    public func getSession(socket: TcpSocket, eventHandler: SyslogServerEventHandlerIF): Object {
+    public func getSession(socket: TcpSocket, eventHandler: SyslogServerEventHandlerIF): ?Object {
         synchronized(mtx) {
             var handlerMap = getHandlerMap(socket).getOrThrow()
-            var session: Object = handlerMap.get(eventHandler).getOrThrow()
-
+            var session = handlerMap.get(eventHandler)
             return session
         }
     }
 }
 
+// TODO
 public class UdpSessions {
     public static let mtx = ReentrantMutex()
 
@@ -505,6 +497,7 @@ public class UdpSessions {
     }
 }
 
+// TODO
 public class _UdpSocket <: Hashable & Equatable<_UdpSocket> {
     var socket: UdpSocket
     init(socket: UdpSocket) {

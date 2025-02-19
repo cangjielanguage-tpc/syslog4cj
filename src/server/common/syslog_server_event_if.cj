@@ -47,11 +47,11 @@ public interface SyslogServerEventIF {
 public interface SyslogServerSessionEventHandlerIF <: SyslogServerEventHandlerIF {
     func sessionOpened(syslogServer: SyslogServerIF, socketAddress: ?SocketAddress): ?Object
 
-    func event(session: Object, syslogServer: SyslogServerIF, socketAddress: ?SocketAddress, event: SyslogServerEventIF): Unit
+    func event(session: ?Object, syslogServer: SyslogServerIF, socketAddress: ?SocketAddress, event: SyslogServerEventIF): Unit
 
     func exception(session: ?Object, syslogServer: SyslogServerIF, socketAddress: ?SocketAddress, exception: Exception): Unit
 
-    func sessionClosed(session: Object, syslogServer: SyslogServerIF, socketAddress: ?SocketAddress, timeout: Bool): Unit
+    func sessionClosed(session: ?Object, syslogServer: SyslogServerIF, socketAddress: ?SocketAddress, timeout: Bool): Unit
 }
 
 /**
@@ -62,7 +62,7 @@ public interface SyslogServerSessionEventHandlerIF <: SyslogServerEventHandlerIF
 public interface SyslogServerSessionlessEventHandlerIF <: SyslogServerEventHandlerIF {
     func event(syslogServer: SyslogServerIF, socketAddress: SocketAddress, event: SyslogServerEventIF): Unit
 
-    func exception(syslogServer: SyslogServerIF, socketAddress: SocketAddress, exception: Exception): Unit
+    func exception(syslogServer: SyslogServerIF, socketAddress: ?SocketAddress, exception: Exception): Unit
 }
 
 /**
