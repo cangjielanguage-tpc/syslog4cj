@@ -5,8 +5,8 @@ import std.net.IPAddress
 import std.net.IPv4Address
 
 /**
-* 提供了一些通用的工具方法。
-*/
+ * 提供了一些通用的工具方法。
+ */
 public class SyslogUtility {
     /**
      * 获取facility值
@@ -14,7 +14,59 @@ public class SyslogUtility {
      * @return facility值
      */
     public static func getFacility(name: String) {
-        // TODO
+        let facilityName = name.trimAscii()
+
+        if ("KERN".equalsIgnoreAsciiCase(facilityName)) {
+            return FACILITY_KERN
+        } else if ("USER".equalsIgnoreAsciiCase(facilityName)) {
+            return FACILITY_USER
+        } else if ("MAIL".equalsIgnoreAsciiCase(facilityName)) {
+            return FACILITY_MAIL
+        } else if ("DAEMON".equalsIgnoreAsciiCase(facilityName)) {
+            return FACILITY_DAEMON
+        } else if ("AUTH".equalsIgnoreAsciiCase(facilityName)) {
+            return FACILITY_AUTH
+        } else if ("SYSLOG".equalsIgnoreAsciiCase(facilityName)) {
+            return FACILITY_SYSLOG
+        } else if ("LPR".equalsIgnoreAsciiCase(facilityName)) {
+            return FACILITY_LPR
+        } else if ("NEWS".equalsIgnoreAsciiCase(facilityName)) {
+            return FACILITY_NEWS
+        } else if ("UUCP".equalsIgnoreAsciiCase(facilityName)) {
+            return FACILITY_UUCP
+        } else if ("CRON".equalsIgnoreAsciiCase(facilityName)) {
+            return FACILITY_CRON
+        } else if ("AUTHPRIV".equalsIgnoreAsciiCase(facilityName)) {
+            return FACILITY_AUTHPRIV
+        } else if ("FTP".equalsIgnoreAsciiCase(facilityName)) {
+            return FACILITY_FTP
+        } else if ("NTP".equalsIgnoreAsciiCase(facilityName)) {
+            return FACILITY_NTP
+        } else if ("AUDIT".equalsIgnoreAsciiCase(facilityName)) {
+            return FACILITY_AUDIT
+        } else if ("ALERT".equalsIgnoreAsciiCase(facilityName)) {
+            return FACILITY_ALERT
+        } else if ("CLOCK2".equalsIgnoreAsciiCase(facilityName)) {
+            return FACILITY_CLOCK2
+        } else if ("LOCAL0".equalsIgnoreAsciiCase(facilityName)) {
+            return FACILITY_LOCAL0
+        } else if ("LOCAL1".equalsIgnoreAsciiCase(facilityName)) {
+            return FACILITY_LOCAL1
+        } else if ("LOCAL2".equalsIgnoreAsciiCase(facilityName)) {
+            return FACILITY_LOCAL2
+        } else if ("LOCAL3".equalsIgnoreAsciiCase(facilityName)) {
+            return FACILITY_LOCAL3
+        } else if ("LOCAL4".equalsIgnoreAsciiCase(facilityName)) {
+            return FACILITY_LOCAL4
+        } else if ("LOCAL5".equalsIgnoreAsciiCase(facilityName)) {
+            return FACILITY_LOCAL5
+        } else if ("LOCAL6".equalsIgnoreAsciiCase(facilityName)) {
+            return FACILITY_LOCAL6
+        } else if ("LOCAL7".equalsIgnoreAsciiCase(facilityName)) {
+            return FACILITY_LOCAL7
+        } else {
+            return -1
+        }
         return 0
     }
 

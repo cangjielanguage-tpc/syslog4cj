@@ -67,7 +67,7 @@ public class UDPNetSyslogServer <: AbstractSyslogServer {
                 if (receivelength > 0) {
                     var event: SyslogServerEventIF = createEvent(this.getConfig().getOrThrow(), receiveData,
                         receivelength, remote.getOrThrow())
-                    handleEvent(None, this, ds.getOrThrow(), remote, event)
+                    handleEvent(this, remote.getOrThrow(), event)
                 }
             } catch (se: SocketException) {
                 if (se.message.indexOf("socket closed").isNone()) {
@@ -78,7 +78,7 @@ public class UDPNetSyslogServer <: AbstractSyslogServer {
             }
         }
 
-        handleDestroy(this);
+        handleDestroy(this)
     }
 
     private func syslogBufferSize() {

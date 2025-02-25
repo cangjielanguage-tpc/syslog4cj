@@ -25,17 +25,6 @@ public class SyslogServer {
         initialize()
     }
 
-    // private SyslogServer() {
-    //     //
-    // }
-
-    // /**
-    // *获取当前syslog库的版本。
-    //  * @return 当前syslog库的版本
-    //  */
-    // public static func getVersion() : String{
-    //     return SyslogVersion.VERSION
-    // }
 
     /**
      * 设置是否抑制运行时异常（SyslogRuntimeException）。
@@ -101,7 +90,7 @@ public class SyslogServer {
                 server_in.run()
             }
             fur.thread.name = "SyslogServer: " + protocol
-            server.setThread(fur.thread)
+            server.setThread(fur)
         }
 
         return server

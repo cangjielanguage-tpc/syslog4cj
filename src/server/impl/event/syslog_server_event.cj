@@ -100,7 +100,6 @@ public open class SyslogServerEvent <: SyslogServerEventIF {
 
         if (this.message.size > datelength) {
 
-            // http://jira.graylog2.org/browse/SERVER-287
             if (this.message[5].toString() == " ") {
                 datelength = 15
                 dateFormatS = DATE_FORMAT_S
@@ -161,6 +160,11 @@ public open class SyslogServerEvent <: SyslogServerEventIF {
     //parsePriority()
     //除了无参构造函数外，构造后需调用此函数，parse函数不能放在open类构造函数里
     protected func parse(): Unit {
+
+        if(this.message.isEmpty()) {
+            this.message = String.fromUtf8(this.rawBytes[0..rawLength])
+        }
+
         if (this.message[0].toString() == "<") {
             var i: ?Int64 = this.message.indexOf('>')
 

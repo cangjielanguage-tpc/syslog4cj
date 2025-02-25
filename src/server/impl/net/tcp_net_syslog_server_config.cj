@@ -47,7 +47,7 @@ public open class TCPNetSyslogServerConfig <: AbstractNetSyslogServerConfig & TC
      * 创建 syslog server 实例
      * @return syslog server 实例
      */
-    public func createSyslogServer(): SyslogServerIF {
+    public open func createSyslogServer(): SyslogServerIF {
         return TCPNetSyslogServer()
     }
 

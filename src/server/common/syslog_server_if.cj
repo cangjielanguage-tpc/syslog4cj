@@ -33,13 +33,13 @@ public interface SyslogServerIF {
      * 获取与该服务器实例相关联的线程。
      * @return 返回当前服务器实例的线程对象。
      */
-    func getThread(): ?Thread
+    func getThread(): ?Future<Unit>
 
     /**
      * 设置与该服务器实例相关联的线程。
      * @param thread 要设置的线程对象。
      */
-    func setThread(thread: Thread): Unit
+    func setThread(thread: Future<Unit>): Unit
 
     /**
      * 停止并关闭 Syslog 服务器。
