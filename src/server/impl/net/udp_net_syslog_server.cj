@@ -67,10 +67,10 @@ public class UDPNetSyslogServer <: AbstractSyslogServer {
                 if (receivelength > 0) {
                     var event: SyslogServerEventIF = createEvent(this.getConfig().getOrThrow(), receiveData,
                         receivelength, remote.getOrThrow())
-                    handleEvent(this, remote.getOrThrow(), event)
+                    handleEvent(None, this, remote.getOrThrow(), event)
                 }
             } catch (se: SocketException) {
-                if (se.message.indexOf("socket closed").isNone()) {
+                if (se.message.indexOf("Socket is already closed").isNone()) {
                     handleException(None, this, remote, se)
                 }
             } catch (ioe: IOException) {

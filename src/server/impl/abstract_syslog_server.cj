@@ -8,6 +8,7 @@ import syslog4cj.server.common.SyslogServerEventIF
 import syslog4cj.server.common.SyslogServerEventHandlerIF
 import syslog4cj.server.common.SyslogServerSessionEventHandlerIF
 import syslog4cj.server.common.SyslogServerSessionlessEventHandlerIF
+import syslog4cj.server.common.Session
 import std.net.SocketAddress
 import std.net.UdpSocket
 import std.collection.Map
@@ -132,73 +133,59 @@ public abstract class AbstractSyslogServer <: SyslogServerIF {
         }
     }
 
-    public static func handleSessionOpen(sessions: TcpSessions, syslogServer: SyslogServerIF, socket: TcpSocket) {
-        var eventHandlers = syslogServer.getConfig().getOrThrow().getEventHandlers()
-
-        for (i in 0..eventHandlers.size) {
-            var eventHandler: SyslogServerEventHandlerIF = eventHandlers[i]
-
-            if (eventHandler is SyslogServerSessionEventHandlerIF) {
-                try {
-                    var session = (eventHandler as SyslogServerSessionEventHandlerIF).getOrThrow().sessionOpened(
-                        syslogServer, socket.remoteAddress)
-                    if (session.isSome()) {
-                        sessions.addSession(socket, eventHandler, session.getOrThrow())
-                    }
-                } catch (e: Exception) {
+    public static func handleSessionOpen(session: Session, syslogServer: SyslogServerIF, remote: SocketAddress) {
+        let eventHandlers = syslogServer.getConfig().getOrThrow().getEventHandlers()
+        for (eventHandler in eventHandlers) {
+            match (eventHandler) {
+                case eventHandler: SyslogServerSessionEventHandlerIF =>
+                    ()
                     try {
-                        (eventHandler as SyslogServerSessionEventHandlerIF).getOrThrow().exception(None, syslogServer,
-                            socket.remoteAddress, e)
+                        eventHandler.sessionOpened(session, syslogServer, remote)
                     } catch (e: Exception) {
-                        //
+                        try {
+                            eventHandler.exception(session, syslogServer, remote, e)
+                        } catch (e: Exception) {
+                            //
+                        }
                     }
-                }
+                case _ => ()
             }
         }
     }
 
-    public static func handleSessionClosed(sessions: TcpSessions, syslogServer: SyslogServerIF, socket: TcpSocket,
+    public static func handleSessionClosed(session: Session, syslogServer: SyslogServerIF, remote: SocketAddress,
         timeout: Bool) {
-        var eventHandlers = syslogServer.getConfig().getOrThrow().getEventHandlers()
-        for (i in 0..eventHandlers.size) {
-            var eventHandler = eventHandlers[i]
-
-            if (eventHandler is SyslogServerSessionEventHandlerIF) {
-                var session = sessions.getSession(socket, eventHandler)
-                try {
-                    (eventHandler as SyslogServerSessionEventHandlerIF).getOrThrow().sessionClosed(session, syslogServer,
-                        socket.remoteAddress, timeout)
-                } catch (e: Exception) {
+        let eventHandlers = syslogServer.getConfig().getOrThrow().getEventHandlers()
+        for (eventHandler in eventHandlers) {
+            match (eventHandler) {
+                case eventHandler: SyslogServerSessionEventHandlerIF =>
+                    ()
                     try {
-                        (eventHandler as SyslogServerSessionEventHandlerIF).getOrThrow().exception(session, syslogServer,
-                            socket.remoteAddress, e)
+                        eventHandler.sessionClosed(session, syslogServer, remote, timeout)
                     } catch (e: Exception) {
-                        //
+                        try {
+                            eventHandler.exception(session, syslogServer, remote, e)
+                        } catch (e: Exception) {
+                            //
+                        }
                     }
-                }
+                case _ => ()
             }
         }
     }
 
-    public static func handleEvent(sessions: ?TcpSessions, syslogServer: SyslogServerIF, socket: TcpSocket,
+    public static func handleEvent(session: ?Session, syslogServer: SyslogServerIF, remote: SocketAddress,
         event: SyslogServerEventIF) {
         let eventHandlers = syslogServer.getConfig().getOrThrow().getEventHandlers()
-        let socketAddress = socket.remoteAddress
-
         for (eventHandler in eventHandlers) {
-            var session: ?Object = None
-            if (sessions.isSome()) {
-                session = sessions.getOrThrow().getSession(socket, eventHandler)
-            }
-
             match (eventHandler) {
                 case eventHandler: SyslogServerSessionEventHandlerIF =>
                     ()
                     try {
-                        eventHandler.event(session, syslogServer, socketAddress, event)
+                        eventHandler.event(session, syslogServer, remote, event)
                     } catch (e: Exception) {
                         try {
-                            eventHandler.exception(session, syslogServer, socketAddress, e)
+                            eventHandler.exception(session, syslogServer, remote, e)
                         } catch (e: Exception) {
                             //
                         }
@@ -207,10 +194,10 @@ public abstract class AbstractSyslogServer <: SyslogServerIF {
                 case eventHandler: SyslogServerSessionlessEventHandlerIF =>
                     ()
                     try {
-                        eventHandler.event(syslogServer, socketAddress, event)
+                        eventHandler.event(syslogServer, remote, event)
                     } catch (e: Exception) {
                         try {
-                            eventHandler.exception(syslogServer, socketAddress, e)
+                            eventHandler.exception(syslogServer, remote, e)
                         } catch (e: Exception) {
                             //
                         }
@@ -220,141 +207,25 @@ public abstract class AbstractSyslogServer <: SyslogServerIF {
         }
     }
 
-    protected static func handleEvent(syslogServer: SyslogServerIF, socketAddress: SocketAddress,
-        event: SyslogServerEventIF) {
-        var eventHandlers = syslogServer.getConfig().getOrThrow().getEventHandlers()
-        for (eventHandler in eventHandlers) {
-            match (eventHandler) {
-                case eventHandler: SyslogServerSessionEventHandlerIF =>
-                    ()
-                    try {
-                        eventHandler.event(None, syslogServer, socketAddress, event)
-                    } catch (e: Exception) {
-                        try {
-                            eventHandler.exception(None, syslogServer, socketAddress, e)
-                        } catch (e: Exception) {
-                            //
-                        }
-                    }
-
-                case eventHandler: SyslogServerSessionlessEventHandlerIF =>
-                    ()
-                    try {
-                        eventHandler.event(syslogServer, socketAddress, event)
-                    } catch (e: Exception) {
-                        try {
-                            eventHandler.exception(syslogServer, socketAddress, e)
-                        } catch (e: Exception) {
-                            //
-                        }
-                    }
-                case _ => ()
-            }
-        }
-    }
-
-    public static func handleException(session: ?Object, syslogServer: SyslogServerIF, socketAddress: ?SocketAddress,
+    public static func handleException(session: ?Session, syslogServer: SyslogServerIF, remote: ?SocketAddress,
         exception: Exception) {
-        var eventHandlers = syslogServer.getConfig().getOrThrow().getEventHandlers()
-        for (i in 0..eventHandlers.size) {
-            var eventHandler = eventHandlers[i]
-            if (eventHandler is SyslogServerSessionEventHandlerIF) {
-                try {
-                    (eventHandler as SyslogServerSessionEventHandlerIF).getOrThrow().exception(session, syslogServer,
-                        socketAddress, exception)
-                } catch (e: Exception) {
-                    //
-                }
-            } else if (eventHandler is SyslogServerSessionlessEventHandlerIF) {
-                try {
-                    (eventHandler as SyslogServerSessionlessEventHandlerIF).getOrThrow().exception(syslogServer,
-                        socketAddress, exception)
-                } catch (e: Exception) {
-                    //
-                }
+        let eventHandlers = syslogServer.getConfig().getOrThrow().getEventHandlers()
+        for (eventHandler in eventHandlers) {
+            match (eventHandler) {
+                case eventHandler: SyslogServerSessionEventHandlerIF =>
+                    ()
+                    try {
+                        eventHandler.exception(session.getOrThrow(), syslogServer, remote, exception)
+                    } catch (_: Exception) {}
+
+                case eventHandler: SyslogServerSessionlessEventHandlerIF =>
+                    ()
+                    try {
+                        eventHandler.exception(syslogServer, remote, exception)
+                    } catch (_: Exception) {}
+
+                case _ => ()
             }
-        }
-    }
-}
-
-public class TcpSessions {
-    public static let mtx = ReentrantMutex()
-
-    public var referHashMap: HashMap<TcpSocket, HashMap<SyslogServerEventHandlerIF, Object>>
-
-    init() {
-        referHashMap = HashMap<TcpSocket, HashMap<SyslogServerEventHandlerIF, Object>>()
-    }
-
-    init(elements: Collection<(TcpSocket, HashMap<SyslogServerEventHandlerIF, Object>)>) {
-        referHashMap = HashMap<TcpSocket, HashMap<SyslogServerEventHandlerIF, Object>>(elements)
-    }
-
-    init(elements: Array<(TcpSocket, HashMap<SyslogServerEventHandlerIF, Object>)>) {
-        referHashMap = HashMap<TcpSocket, HashMap<SyslogServerEventHandlerIF, Object>>(elements)
-    }
-
-    init(capacity: Int64) {
-        referHashMap = HashMap<TcpSocket, HashMap<SyslogServerEventHandlerIF, Object>>(capacity)
-    }
-
-    init(size: Int64, initElement: (Int64) -> (TcpSocket, HashMap<SyslogServerEventHandlerIF, Object>)) {
-        referHashMap = HashMap<TcpSocket, HashMap<SyslogServerEventHandlerIF, Object>>(size, initElement)
-    }
-
-    public func addSocket(socket: TcpSocket): Unit {
-        synchronized(mtx) {
-            referHashMap.put(socket, HashMap())
-        }
-    }
-
-    public func getSockets(): ?Iterator<TcpSocket> {
-        if (referHashMap.size > 0) {
-            var tempCollection = referHashMap.keys()
-            var iterator = ArrayIterator<TcpSocket>(tempCollection.toArray()).iterator()
-            return iterator
-        } else {
-            return None
-        }
-    }
-
-    public func addSession(socket: TcpSocket, eventHandler: SyslogServerEventHandlerIF, session: Object): Unit {
-        synchronized(mtx) {
-            var handlerMap = getHandlerMap(socket)
-
-            if (handlerMap.isNone()) {
-                handlerMap = HashMap()
-            }
-
-            handlerMap.getOrThrow().put(eventHandler, session)
-        }
-    }
-
-    public func removeSocket(socket: TcpSocket): Unit {
-        synchronized(mtx) {
-            var handlerMap = getHandlerMap(socket)
-
-            if (handlerMap.isSome()) {
-                handlerMap.getOrThrow().clear()
-            }
-        }
-    }
-
-    protected func getHandlerMap(socket: TcpSocket): ?Map<SyslogServerEventHandlerIF, Object> {
-        var handlerMap: ?Map<SyslogServerEventHandlerIF, Object> = None
-
-        if (referHashMap.contains(socket)) {
-            handlerMap = referHashMap.get(socket).getOrThrow()
-        }
-
-        return handlerMap
-    }
-
-    public func getSession(socket: TcpSocket, eventHandler: SyslogServerEventHandlerIF): ?Object {
-        synchronized(mtx) {
-            var handlerMap = getHandlerMap(socket).getOrThrow()
-            var session = handlerMap.get(eventHandler)
-            return session
         }
     }
 }

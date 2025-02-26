@@ -7,7 +7,7 @@ import syslog4cj.server.common.SyslogServerConfigIF
 import syslog4cj.server.common.SyslogServerIF
 import syslog4cj.server.common.SyslogServerEventIF
 import syslog4cj.server.impl.AbstractSyslogServer
-import syslog4cj.server.impl.TcpSessions
+import syslog4cj.server.common.Session
 import std.net.TcpServerSocket
 import std.net.TcpSocket
 import std.net.IPAddress
@@ -19,64 +19,40 @@ import std.sync.ReentrantMutex
 import std.io.StringReader
 import std.io.IOException
 import std.io.InputStream
+import std.collection.concurrent.ConcurrentHashMap
 
 public open class TCPNetSyslogServer <: AbstractSyslogServer {
     protected var serverSocket: ?TcpServerSocket = None
-
-    protected let sessions: TcpSessions = TcpSessions()
-    protected let mtx = ReentrantMutex()
-
     protected var tcpNetSyslogServerConfig: ?TCPNetSyslogServerConfigIF = None
+    protected let sessions = ConcurrentHashMap<TcpSocket, Session>()
 
     public open func initialize(): Unit {
-        this.tcpNetSyslogServerConfig = None
-
-        try {
-            this.tcpNetSyslogServerConfig = (this.syslogServerConfig.getOrThrow() as TCPNetSyslogServerConfigIF).
-                getOrThrow()
-        } catch (ne: NoneValueException) {
+        if (let Some(config: TCPNetSyslogServerConfigIF) <- this.syslogServerConfig) {
+            if (config.getBacklog() < 1) {
+                config.setBacklog(SERVER_SOCKET_BACKLOG_DEFAULT)
+            }
+            this.tcpNetSyslogServerConfig = config
+        } else {
             throw SyslogRuntimeException("config must be of type TCPNetSyslogServerConfig")
         }
-
-        if (this.syslogServerConfig.isNone()) {
-            throw SyslogRuntimeException("config cannot be null")
-        }
-
-        if (this.tcpNetSyslogServerConfig.getOrThrow().getBacklog() < 1) {
-            this.tcpNetSyslogServerConfig.getOrThrow().setBacklog(SERVER_SOCKET_BACKLOG_DEFAULT)
-        }
-    }
-
-    public func getSessions(): TcpSessions {
-        return this.sessions
     }
 
     public func shutdown(): Unit {
         super.shutdown()
-
         try {
             if (this.serverSocket.isSome()) {
                 if (this.syslogServerConfig.getOrThrow().getShutdownWait() > 0) {
                     sleep(this.syslogServerConfig.getOrThrow().getShutdownWait() * Duration.millisecond)
                 }
-
                 this.serverSocket.getOrThrow().close()
             }
 
-            synchronized(mtx) {
-                var i = this.sessions.getSockets()
-
-                if (i.isSome()) {
-                    var nowthread = i.getOrThrow().next()
-                    if (nowthread.isSome()) {
-                        nowthread.getOrThrow().close()
-                    }
-                }
+            for ((socket, _) in this.sessions) {
+                socket.close()
             }
         } catch (ioe: IOException) {
             //
         }
-
         if (this.thread.isSome()) {
             // TODO
             this.thread.getOrThrow().cancel() //是不是要用future<>用来控制线程
@@ -120,40 +96,33 @@ public open class TCPNetSyslogServer <: AbstractSyslogServer {
 
         while (!this._shutdown) {
             try {
-                var socket: ?TcpSocket = this.serverSocket.getOrThrow().accept()
+                let socket = this.serverSocket.getOrThrow().accept()
+                let config = this.tcpNetSyslogServerConfig.getOrThrow()
 
-                if (this.tcpNetSyslogServerConfig.getOrThrow().getTimeout() > 0) {
-                    socket.getOrThrow().readTimeout = this.tcpNetSyslogServerConfig.getOrThrow().getTimeout() * Duration.
-                        millisecond
-                    socket.getOrThrow().writeTimeout = socket.getOrThrow().readTimeout
+                if (config.getTimeout() > 0) {
+                    socket.readTimeout = config.getTimeout() * Duration.millisecond
+                    socket.writeTimeout = config.getTimeout() * Duration.millisecond
                 }
 
-                if ((this.tcpNetSyslogServerConfig.getOrThrow().getMaxActiveSockets()) > 0 && (this.sessions.
-                    referHashMap.size >= this.tcpNetSyslogServerConfig.getOrThrow().getMaxActiveSockets())) {
-                    if (this.tcpNetSyslogServerConfig.getOrThrow().getMaxActiveSocketsBehavior() ==
-                        MAX_ACTIVE_SOCKETS_BEHAVIOR_REJECT) {
+                if ((config.getMaxActiveSockets()) > 0 && (this.sessions.size >= config.getMaxActiveSockets())) {
+                    if (config.getMaxActiveSocketsBehavior() == MAX_ACTIVE_SOCKETS_BEHAVIOR_REJECT) {
                         try {
-                            socket.getOrThrow().close()
+                            socket.close()
                         } catch (e: Exception) {
                             //
                         }
-
-                        socket = None
-                    } else if (this.tcpNetSyslogServerConfig.getOrThrow().getMaxActiveSocketsBehavior() ==
-                        MAX_ACTIVE_SOCKETS_BEHAVIOR_BLOCK) {
-                        while (!this._shutdown && this.sessions.referHashMap.size >=
-                                this.tcpNetSyslogServerConfig.getOrThrow().getMaxActiveSockets() &&
-                                !socket.getOrThrow().isClosed()) {
+                        continue
+                    } else if (config.getMaxActiveSocketsBehavior() == MAX_ACTIVE_SOCKETS_BEHAVIOR_BLOCK) {
+                        while (!this._shutdown && this.sessions.size >= config.getMaxActiveSockets() &&
+                                !socket.isClosed()) {
                             sleep(THREAD_LOOP_INTERVAL_DEFAULT * Duration.millisecond)
                         }
                     }
                 }
 
-                if (socket.isSome()) {
-                    handleSocket(socket.getOrThrow())
-                }
+                handleSocket(socket)
             } catch (se: SocketException) {
-                if ("Socket closed" == se.message) {
+                if ("Socket is already closed" == se.message) {
                     this._shutdown = true
                 } else {
                     //
@@ -166,23 +135,32 @@ public open class TCPNetSyslogServer <: AbstractSyslogServer {
         handleDestroy(this)
     }
 
-    protected open func handleSocket(socket: TcpSocket) {
+    protected open func createSocketHandler(session: Session, server: SyslogServerIF, socket: TcpSocket): TCPNetSyslogSocketHandler {
+        return TCPNetSyslogSocketHandler(session, server, socket)
+    }
+
+    protected func handleSocket(socket: TcpSocket) {
+        let session = Session()
+        sessions.put(socket, session)
+        let handler = createSocketHandler(session, this, socket)
         spawn {
-            TCPNetSyslogSocketHandler(this.sessions, this, socket).run()
+            handler.run()
+            sessions.remove(socket)
         }
     }
 }
 
 public open class TCPNetSyslogSocketHandler {
-    protected var server: SyslogServerIF
-    protected var socket: TcpSocket
-    protected var sessions: TcpSessions
+    protected let server: SyslogServerIF
+    protected let socket: TcpSocket
+    protected let session: Session
+    protected let remote: SocketAddress
 
-    public TCPNetSyslogSocketHandler(sessions: TcpSessions, server: SyslogServerIF, socket: TcpSocket) {
-        this.sessions = sessions
+    public TCPNetSyslogSocketHandler(session: Session, server: SyslogServerIF, socket: TcpSocket) {
+        this.session = session
         this.server = server
         this.socket = socket
-        this.sessions.addSocket(socket)
+        this.remote = socket.remoteAddress
     }
 
     protected open func getInputStream(): InputStream {
@@ -194,46 +172,33 @@ public open class TCPNetSyslogSocketHandler {
 
         try {
             let stringReader = StringReader(getInputStream())
+
             var line: ?String = stringReader.readln()
-
             if (line.isSome()) {
-                AbstractSyslogServer.handleSessionOpen(this.sessions, this.server, this.socket)
+                AbstractSyslogServer.handleSessionOpen(session, server, remote)
             }
-
             while (line.isSome() && !line.getOrThrow().isEmpty()) {
-                var event: SyslogServerEventIF = AbstractSyslogServer.createEvent(this.server.getConfig().getOrThrow(),
-                    line.getOrThrow(), this.socket.remoteAddress)
-
-                AbstractSyslogServer.handleEvent(this.sessions, this.server, this.socket, event)
-
+                let event = AbstractSyslogServer.createEvent(this.server.getConfig().getOrThrow(), line.getOrThrow(),
+                    remote)
+                AbstractSyslogServer.handleEvent(session, server, remote, event)
                 line = stringReader.readln()
             }
         } catch (ste: SocketTimeoutException) {
             timeout = true
         } catch (se: SocketException) {
-            var remoteAddress: ?SocketAddress = None
-            try {
-                remoteAddress = this.socket.remoteAddress
-            } catch (_) {}
-
-            AbstractSyslogServer.handleException(this.sessions, this.server, remoteAddress, se)
-
-            if ("Socket closed" == se.message) {
-            //
-
-            } else {
-                //
+            if (se.message.indexOf("Connection reset by peer.").isNone() &&
+                se.message.indexOf("Socket is already closed").isNone()) {
+                AbstractSyslogServer.handleException(session, server, remote, se)
             }
-        } catch (ioe: IOException) {
-            AbstractSyslogServer.handleException(this.sessions, this.server, this.socket.remoteAddress, ioe)
+        } catch (e: Exception) {
+            AbstractSyslogServer.handleException(session, server, remote, e)
         }
 
         try {
-            AbstractSyslogServer.handleSessionClosed(this.sessions, this.server, this.socket, timeout);
-            this.sessions.removeSocket(this.socket)
+            AbstractSyslogServer.handleSessionClosed(session, server, remote, timeout)
             this.socket.close()
-        } catch (ioe: IOException) {
-            AbstractSyslogServer.handleException(this.sessions, this.server, this.socket.remoteAddress, ioe)
+        } catch (e: Exception) {
+            AbstractSyslogServer.handleException(session, server, remote, e)
         }
     }
 }

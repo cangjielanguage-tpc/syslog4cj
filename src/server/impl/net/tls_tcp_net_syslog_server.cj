@@ -2,7 +2,7 @@ package syslog4cj.server.impl.net
 
 import syslog4cj.server.common.SyslogServerIF
 import syslog4cj.common.SyslogRuntimeException
-import syslog4cj.server.impl.TcpSessions
+import syslog4cj.server.common.Session
 import std.io.InputStream
 import std.fs.File
 import crypto.x509.{X509Certificate, PrivateKey}
@@ -27,11 +27,9 @@ public class TlsTCPNetSyslogServer <: TCPNetSyslogServer {
         }
     }
 
-    protected override func handleSocket(socket: TcpSocket) {
-        spawn {
-            TlsNetSyslogSocketHandler(this.sessions, this, socket,
-                this.tlsSyslogServerConfig.getOrThrow().getTlsServerConfig(), tlsSessionContext).run()
-        }
+    protected override func createSocketHandler(session: Session, server: SyslogServerIF, socket: TcpSocket) {
+        return TlsNetSyslogSocketHandler(session, this, socket,
+            this.tlsSyslogServerConfig.getOrThrow().getTlsServerConfig(), tlsSessionContext)
     }
 }
 
@@ -39,7 +37,7 @@ public class TlsNetSyslogSocketHandler <: TCPNetSyslogSocketHandler {
     private var tlsSocket: ?TlsSocket = None
     private var initException: ?Exception = None
 
-    public TlsNetSyslogSocketHandler(sessions: TcpSessions, server: SyslogServerIF, socket: TcpSocket,
+    public TlsNetSyslogSocketHandler(sessions: Session, server: SyslogServerIF, socket: TcpSocket,
         tlsServerConfig: TlsServerConfig, tlsSessionContext: ?TlsSessionContext) {
         super(sessions, server, socket)
         try {

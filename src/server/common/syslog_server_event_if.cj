@@ -3,6 +3,7 @@ package syslog4cj.server.common
 import std.time.DateTime
 import std.time.DateTimeFormat
 import std.net.SocketAddress
+import std.collection.HashMap
 
 /**
  * SyslogServerEventIF 定义了处理 Syslog 服务器事件时所需的基本方法，用于获取事件的原始数据、事件的设施代码和接收事件的日期等信息。
@@ -45,13 +46,13 @@ public interface SyslogServerEventIF {
  * 此接口适用于那些希望在会话级别上响应 Syslog 事件（如客户端连接、数据处理和连接关闭）的应用程序。
  */
 public interface SyslogServerSessionEventHandlerIF <: SyslogServerEventHandlerIF {
-    func sessionOpened(syslogServer: SyslogServerIF, socketAddress: ?SocketAddress): ?Object
+    func sessionOpened(session: Session, syslogServer: SyslogServerIF, socketAddress: ?SocketAddress): Unit
 
-    func event(session: ?Object, syslogServer: SyslogServerIF, socketAddress: ?SocketAddress, event: SyslogServerEventIF): Unit
+    func event(session: ?Session, syslogServer: SyslogServerIF, socketAddress: ?SocketAddress, event: SyslogServerEventIF): Unit
 
-    func exception(session: ?Object, syslogServer: SyslogServerIF, socketAddress: ?SocketAddress, exception: Exception): Unit
+    func exception(session: ?Session, syslogServer: SyslogServerIF, socketAddress: ?SocketAddress, exception: Exception): Unit
 
-    func sessionClosed(session: ?Object, syslogServer: SyslogServerIF, socketAddress: ?SocketAddress, timeout: Bool): Unit
+    func sessionClosed(session: Session, syslogServer: SyslogServerIF, socketAddress: ?SocketAddress, timeout: Bool): Unit
 }
 
 /**
@@ -68,8 +69,24 @@ public interface SyslogServerSessionlessEventHandlerIF <: SyslogServerEventHandl
 /**
  * SyslogServerEventHandlerIF 提供 syslog 服务器事件处理器，提供用于处理 Syslog 服务器事件的接口。
  */
-public interface SyslogServerEventHandlerIF <: Hashable & Equatable<SyslogServerEventHandlerIF> {
+public interface SyslogServerEventHandlerIF {
     func initialize(syslogServer: SyslogServerIF): Unit
 
     func destroy(syslogServer: SyslogServerIF): Unit
+}
+
+public class Session {
+    private let attributes = HashMap<String, Object>()
+
+    public func setAttribute(name: String, value: Object): Unit {
+        attributes.put(name, value)
+    }
+
+    public func getAttribute(name: String): ?Object {
+        return attributes.get(name)
+    }
+
+    public func removeAttribute(name: String): ?Object {
+        return attributes.remove(name)
+    }
 }

@@ -5,18 +5,15 @@ import syslog4cj.common.SyslogRuntimeException
 import std.net.SocketDomain
 import std.net.SocketType
 import std.net.ProtocolType
-import syslog4cj.constants.SYSLOG_SOCKET_FAMILY_DEFAULT
+import syslog4cj.constants.SYSLOG_SOCKET_DOMAIN_DEFAULT
 import syslog4cj.constants.SYSLOG_SOCKET_TYPE_DEFAULT
 import syslog4cj.constants.SYSLOG_SOCKET_PROTOCOL_DEFAULT
 import syslog4cj.constants.SYSLOG_SOCKET_PATH_DEFAULT
-import syslog4cj.constants.SOCK_DGRAM
-import syslog4cj.constants.SOCK_STREAM
-import syslog4cj.constants.AF_UNIX
 
 @When[os != "Windows"]
 public class UnixSocketSyslogConfig <: AbstractSyslogConfig {
     protected var `type` = SYSLOG_SOCKET_TYPE_DEFAULT
-    protected var domain = SYSLOG_SOCKET_FAMILY_DEFAULT
+    protected var domain = SYSLOG_SOCKET_DOMAIN_DEFAULT
     protected var protocol = SYSLOG_SOCKET_PROTOCOL_DEFAULT
     protected var path = SYSLOG_SOCKET_PATH_DEFAULT
 
@@ -77,6 +74,10 @@ public class UnixSocketSyslogConfig <: AbstractSyslogConfig {
 
     public func getType() {
         return this.`type`
+    }
+
+    public func setType(`type`: SocketType) {
+        this.`type` = `type`
     }
 
     public override func getMaxQueueSize() {

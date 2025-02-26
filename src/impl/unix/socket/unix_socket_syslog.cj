@@ -5,26 +5,17 @@ import syslog4cj.impl.AbstractSyslog
 import syslog4cj.impl.AbstractSyslogWriter
 import std.net.RawSocket
 import std.net.RawAddress
+import std.net.SocketDomain
 import std.net.UnixSocketAddress
+import std.net.SocketType
+import std.net.ProtocolType
 import std.sync.ReentrantMutex
-
-@When[os != "Windows"]
-foreign {
-    func socket(domain: Int32, `type`: Int32, protocol: Int32): Int32
-
-    func connect(fd: Int32, addr: CPointer<Byte>, addrlen: Int32): Int32
-
-    func close(fd: Int32): Int32
-
-    func write(fd: Int32, buffer: CPointer<Byte>, count: Int32): Int32
-}
 
 @When[os != "Windows"]
 public class UnixSocketSyslog <: AbstractSyslog {
     protected let LOCK = ReentrantMutex()
-
     protected var unixSocketSyslogConfig: ?UnixSocketSyslogConfig = None
-    protected var fd: Int32 = -1
+    protected var socket: ?RawSocket = None
 
     public func initialize() {
         this.unixSocketSyslogConfig = (this.syslogConfig.getOrThrow() as UnixSocketSyslogConfig).getOrThrow {
@@ -33,54 +24,29 @@ public class UnixSocketSyslog <: AbstractSyslog {
     }
 
     protected func connect() {
+        let config = unixSocketSyslogConfig.getOrThrow()
         synchronized(LOCK) {
-            if (this.fd != -1) {
-                return
-            }
-            let config = this.unixSocketSyslogConfig.getOrThrow()
-            unsafe {
-                this.fd = socket(config.getDomain(), config.getType(), config.getProtocol())
-                if (this.fd == -1) {
-                    return
-                }
-                let addr = acquireArrayRawData(UnixSocketAddress(config.getPath()).getAddressBytes())
-                let c = connect(this.fd, addr.pointer, Int32(addr.array.size))
-                releaseArrayRawData(addr)
-                if (c == -1) {
-                    close(this.fd)
-                    this.fd = -1
-                }
-            }
+            let rs = RawSocket(config.getDomain(), config.getType(), config.getProtocol())
+            rs.connect(RawAddress(UnixSocketAddress(config.getPath()).getAddressBytes()))
+            this.socket = rs
         }
     }
 
     protected override func write(level: Int64, message: Array<Byte>) {
-        if (this.fd == -1) {
+        if (this.socket.isNone()) {
             connect()
         }
-        if (this.fd == -1) {
-            return
-        }
-        unsafe {
-            let buffer = acquireArrayRawData(message)
-            write(this.fd, buffer.pointer, Int32(message.size))
-            releaseArrayRawData(buffer)
+        if (let Some(rs) <- this.socket) {
+            rs.send(message, 0)
         }
     }
 
-    public override func flush() {
+    public override func flush(): Unit {
         shutdown()
     }
 
-    public override func shutdown() {
-        if (this.fd == -1) {
-            return
-        }
-        unsafe {
-            close(this.fd)
-        }
-
-        this.fd = -1
+    public override func shutdown(): Unit {
+        this.socket?.close()
     }
 
     public override func getWriter(): ?AbstractSyslogWriter {
