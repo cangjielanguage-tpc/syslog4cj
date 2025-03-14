@@ -1,14 +1,10 @@
 package syslog4cj
 
-import syslog4cj.server.common.SyslogServerSessionEventHandlerIF
-import syslog4cj.server.common.SyslogServerEventHandlerIF
-import syslog4cj.server.common.SyslogServerIF
-import syslog4cj.server.common.SyslogServerEventIF
-import syslog4cj.server.common.Session
-import syslog4cj.server.SyslogServer
-import syslog4cj.server.impl.net.TlsTCPNetSyslogServerConfig
-import syslog4cj.impl.net.tcp.tls.TlsTCPNetSyslogConfig
-import syslog4cj.server.impl.event.StdOutSyslogServerEventHandler
+import syslog4cj.server.common.*
+import syslog4cj.server.*
+import syslog4cj.server.impl.net.*
+import syslog4cj.common.*
+import syslog4cj.impl.net.*
 import std.net.SocketAddress
 import std.console.Console
 import syslog4cj.constants.*
@@ -18,6 +14,8 @@ import std.reflect.TypeInfo
 import net.tls.*
 import std.fs.File
 import crypto.x509.X509Certificate
+import std.unittest.*
+import std.unittest.testmacro.*
 
 @Test
 class SyslogTest {
@@ -99,6 +97,27 @@ class SyslogTest {
         server.shutdown()
         fu.get()
     }
+
+    @TestCase
+    func testSuppressException() {
+        Syslog.setSuppressRuntimeExceptions(true)
+        @Assert(Syslog.getInstance("").isNone())
+        @Assert(Syslog.getInstance("aaaaaa").isNone())
+
+        Syslog.setSuppressRuntimeExceptions(false)
+        try {
+            Syslog.getInstance("")
+            @Assert(false)
+        } catch (e: SyslogRuntimeException) {
+            println(e)
+        }
+        try {
+            Syslog.getInstance("aaaaaa")
+            @Assert(false)
+        } catch (e: SyslogRuntimeException) {
+            println(e)
+        }
+    }
 }
 
 class TestOutputEventHandler <: SyslogServerSessionEventHandlerIF {
@@ -116,6 +135,7 @@ class TestOutputEventHandler <: SyslogServerSessionEventHandlerIF {
         exception: Exception): Unit {
         println("exception: ${exception}")
         exception.printStackTrace()
+        @Expect(false)
     }
 
     public override func sessionClosed(session: Session, syslogServer: SyslogServerIF, socketAddress: ?SocketAddress,

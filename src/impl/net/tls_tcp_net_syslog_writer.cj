@@ -1,6 +1,5 @@
-package syslog4cj.impl.net.tcp.tls
+package syslog4cj.impl.net
 
-import syslog4cj.impl.net.tcp.TCPNetSyslogWriter
 import syslog4cj.common.SyslogRuntimeException
 import std.net.TcpSocket
 import std.net.StreamingSocket

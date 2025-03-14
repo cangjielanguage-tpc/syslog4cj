@@ -3,24 +3,52 @@ package syslog4cj
 import syslog4cj.common.SyslogIF
 import syslog4cj.common.SyslogConfigIF
 import syslog4cj.common.SyslogRuntimeException
-import syslog4cj.impl.net.tcp.TCPNetSyslogConfig
-import syslog4cj.impl.net.udp.UDPNetSyslogConfig
+import syslog4cj.impl.net.TCPNetSyslogConfig
+import syslog4cj.impl.net.UDPNetSyslogConfig
 import syslog4cj.constants.*
 import std.collection.HashMap
 import std.sync.ReentrantMutex
+
 @When[os != "Windows"]
 import syslog4cj.impl.unix.*
-@When[os != "Windows"]
-import syslog4cj.impl.unix.socket.*
 
 /**
  * 提供单例的Syslog客户端实现
  */
 public class Syslog {
     private static let lock = ReentrantMutex()
+    private static var SUPPRESS_RUNTIME_EXCEPTIONS = false
 
     private static let instances = HashMap<String, SyslogIF>()
     private static let instancesLock = ReentrantMutex()
+
+    /**
+     * @param suppress true表示禁止在此类的许多方法中抛出SyslogRuntimeException异常，false表示抛出异常（默认）
+     */
+    public static func setSuppressRuntimeExceptions(suppress: Bool) {
+        SUPPRESS_RUNTIME_EXCEPTIONS = suppress
+    }
+
+    /**
+     * @return 是否抑制在该类的许多方法中抛出SyslogRuntimeException。
+     */
+    public static func getSuppressRuntimeExceptions() {
+        return SUPPRESS_RUNTIME_EXCEPTIONS
+    }
+
+    /**
+     * 根据 SUPPRESS_RUNTIME_EXCEPTIONS 的值来决定是否抛出 SyslogRuntimeException 异常。
+     *
+     * @param message 异常消息
+     * @throws SyslogRuntimeException
+     */
+    private static func throwRuntimeException(message: String) {
+        if (SUPPRESS_RUNTIME_EXCEPTIONS) {
+            return
+        } else {
+            throw SyslogRuntimeException(message)
+        }
+    }
 
     static init() {
         initialize()
@@ -68,13 +96,12 @@ public class Syslog {
         if (instances.size > 0) {
             sb.append(" or use one of the following instances: ")
             for ((protocol, syslog) in instances) {
-                sb.append(_protocol)
+                sb.append(protocol)
                 sb.append(" ")
             }
         }
 
-        throw SyslogRuntimeException(sb.toString())
-
+        throwRuntimeException(sb.toString())
         return None
     }
 
@@ -86,14 +113,29 @@ public class Syslog {
      */
     public static func createInstance(protocol: String, config: SyslogConfigIF): ?SyslogIF {
         if (protocol.trimAscii() == "") {
+            throwRuntimeException("Instance protocol cannot be empty")
             return None
         }
 
         let _protocol = protocol.toAsciiLower()
 
         synchronized(instancesLock) {
-            let syslog: SyslogIF = config.createNewInstance()
-            syslog.initialize(_protocol, config)
+            if (instances.contains(_protocol)) {
+                throwRuntimeException("Syslog protocol \"" + protocol + "\" already defined")
+                return None
+            }
+            let syslog: SyslogIF
+            try {
+                syslog = config.createNewInstance()
+                syslog.initialize(_protocol, config)
+            } catch (e: Exception) {
+                if (!config.isThrowExceptionOnInitialize()) {
+                    throw SyslogRuntimeException(e.toString())
+                } else {
+                    return None
+                }
+            }
+
             instances.put(_protocol, syslog)
             return syslog
         }
@@ -135,6 +177,8 @@ public class Syslog {
                 } finally {
                     instances.remove(_protocol)
                 }
+            } else {
+                throwRuntimeException("Cannot destroy protocol \"" + protocol + "\" instance; call shutdown instead")
             }
         }
     }

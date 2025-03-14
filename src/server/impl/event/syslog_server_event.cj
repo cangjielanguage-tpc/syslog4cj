@@ -3,7 +3,7 @@ package syslog4cj.server.impl.event
 import syslog4cj.server.common.SyslogServerEventIF
 import std.time.DateTime
 import std.time.TimeZone
-import std.net.SocketAddress
+import std.net.IPAddress
 import std.collection.concurrent.NonBlockingQueue
 import std.unittest.TimeNow
 import std.unicode.UnicodeExtension
@@ -30,14 +30,14 @@ public open class SyslogServerEvent <: SyslogServerEventIF {
     protected var _isHostStrippedFromMessage: Bool = false
     protected var message: String = String.empty
 
-    protected var socketAddress: ?SocketAddress = None
+    protected var socketAddress: ?IPAddress = None
 
     protected var sysLogServerTimeZone: ?TimeZone = None
 
     protected SyslogServerEvent() {
     }
 
-    public init(message: String, socketAddress: SocketAddress) {
+    public init(message: String, socketAddress: IPAddress) {
         this.rawString = message
         this.rawLength = message.size
         this.socketAddress = socketAddress
@@ -45,7 +45,7 @@ public open class SyslogServerEvent <: SyslogServerEventIF {
         // parse()
     }
 
-    public init(message: String, socketAddress: SocketAddress, sysLogServerTimeZone: TimeZone) {
+    public init(message: String, socketAddress: IPAddress, sysLogServerTimeZone: TimeZone) {
         this.rawString = message
         this.rawLength = message.size
         this.socketAddress = socketAddress
@@ -54,14 +54,14 @@ public open class SyslogServerEvent <: SyslogServerEventIF {
         //parse()
     }
 
-    public init(message: Array<Byte>, length: Int64, socketAddress: SocketAddress) {
+    public init(message: Array<Byte>, length: Int64, socketAddress: IPAddress) {
         this.rawBytes = message
         this.rawLength = length
         this.socketAddress = socketAddress
         //parse()
     }
 
-    public init(message: Array<Byte>, length: Int64, socketAddress: SocketAddress, sysLogServerTimeZone: TimeZone) {
+    public init(message: Array<Byte>, length: Int64, socketAddress: IPAddress, sysLogServerTimeZone: TimeZone) {
         this.rawBytes = message
         this.rawLength = length
         this.socketAddress = socketAddress
@@ -69,7 +69,7 @@ public open class SyslogServerEvent <: SyslogServerEventIF {
         //parse()
     }
 
-    protected func initialize(message: String, socketAddress: SocketAddress, sysLogServerTimeZone: ?TimeZone): Unit {
+    protected func initialize(message: String, socketAddress: IPAddress, sysLogServerTimeZone: ?TimeZone): Unit {
         this.rawString = message
         this.rawLength = message.size
         this.socketAddress = socketAddress
@@ -77,7 +77,7 @@ public open class SyslogServerEvent <: SyslogServerEventIF {
         this.sysLogServerTimeZone = sysLogServerTimeZone
     }
 
-    protected func initialize(message: Array<Byte>, length: Int64, socketAddress: SocketAddress,
+    protected func initialize(message: Array<Byte>, length: Int64, socketAddress: IPAddress,
         sysLogServerTimeZone: ?TimeZone): Unit {
         this.rawBytes = message
         this.rawLength = length
@@ -99,8 +99,7 @@ public open class SyslogServerEvent <: SyslogServerEventIF {
         var isDate8601: Bool = false
 
         if (this.message.size > datelength) {
-
-            if (this.message[5].toString() == " ") {
+            if (this.message[5] == b' ') {
                 datelength = 15
                 dateFormatS = DATE_FORMAT_S
             }
@@ -119,8 +118,7 @@ public open class SyslogServerEvent <: SyslogServerEventIF {
                     this.date = parse8601Date(originalDate)
                 }
 
-                var end_place = message.size
-                this.message = this.message[datelength..end_place]
+                this.message = this.message[datelength..]
             } catch (e: Exception) {
                 this.date = DateTime.nowUTC()
             }
@@ -160,32 +158,26 @@ public open class SyslogServerEvent <: SyslogServerEventIF {
     //parsePriority()
     //除了无参构造函数外，构造后需调用此函数，parse函数不能放在open类构造函数里
     protected func parse(): Unit {
-
-        if(this.message.isEmpty()) {
+        if (this.message.isEmpty()) {
             this.message = String.fromUtf8(this.rawBytes[0..rawLength])
         }
 
-        if (this.message[0].toString() == "<") {
-            var i: ?Int64 = this.message.indexOf('>')
-
-            if (i.isSome() && i.getOrThrow() <= 4) {
-                var rel_i = i.getOrThrow()
-                var priorityStr = this.message[1..rel_i]
-
-                var priority: Int64 = 0;
-                try {
-                    priority = Int64.tryParse(priorityStr).getOrThrow()
-                    this.facility = priority >> 3
-                    this.level = priority - (this.facility << 3)
-
-                    this.message = this.message[rel_i + 1..message.size]
-
-                    parseDate();
-                } catch (e: NoneValueException) {
-                    //
-                }
-
-                parseHost();
+        if (this.message[0] == b'<') {
+            match (this.message.indexOf('>')) {
+                case Some(i) where i <= 4 =>
+                    let priorityStr = this.message[1..i]
+                    var priority: Int64 = 0
+                    try {
+                        priority = Int64.tryParse(priorityStr).getOrThrow()
+                        this.facility = priority & (-1 << 3)
+                        this.level = priority - this.facility
+                        this.message = this.message[i + 1..message.size]
+                        parseDate()
+                    } catch (e: NoneValueException) {
+                        //
+                    }
+                    parseHost()
+                case _ => ()
             }
         }
     }

@@ -1,6 +1,4 @@
-package syslog4cj.impl.net.udp
-
-import syslog4cj.impl.net.AbstractNetSyslogConfig
+package syslog4cj.impl.net
 
 /**
  * UDPNetSyslogConfig类

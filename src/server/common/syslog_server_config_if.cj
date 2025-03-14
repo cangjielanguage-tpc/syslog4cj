@@ -48,22 +48,6 @@ public interface SyslogServerConfigIF {
      */
     func setPort(port: UInt16): Unit
 
-    ////关于是否使用守护线程，仓颉的线程部分未看到守护线程相关内容
-    //func isUseDaemonThread(): Bool
-    //func setUseDaemonThread(useDaemonThread: Bool): Unit
-
-    /**
-     * 获取服务器线程的优先级。
-     * @return 服务器线程的优先级
-     */
-    func getThreadPriority(): Int64
-
-    /**
-     * 设置服务器线程的优先级。
-     * @param threadPriority 服务器线程的优先级
-     */
-    func setThreadPriority(threadPriority: Int64): Unit
-
     /**
      * 获取事件处理器列表。
      * @return 事件处理器列表

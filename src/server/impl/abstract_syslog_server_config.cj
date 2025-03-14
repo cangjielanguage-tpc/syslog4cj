@@ -23,9 +23,6 @@ public abstract class AbstractSyslogServerConfig <: SyslogServerConfigIF {
 
     protected var dateTimeFormatter: ?DateTimeFormat = None
 
-    protected var useDaemonThread: Bool = USE_DAEMON_THREAD_DEFAULT
-    protected var threadPriority = THREAD_PRIORITY_DEFAULT
-
     public func getShutdownWait(): Int64 {
         return this.shutdownWait
     }
@@ -67,9 +64,6 @@ public abstract class AbstractSyslogServerConfig <: SyslogServerConfigIF {
         this.useStructuredData = useStructuredData
     }
 
-    public func isUseDaemonThread(): Bool {
-        return useDaemonThread
-    }
 
     public func getDateTimeFormatter(): ?DateTimeFormat {
         return dateTimeFormatter
@@ -79,15 +73,4 @@ public abstract class AbstractSyslogServerConfig <: SyslogServerConfigIF {
         this.dateTimeFormatter = dateTimeFormatter
     }
 
-    public func setUseDaemonThread(useDaemonThread: Bool) {
-        this.useDaemonThread = useDaemonThread
-    }
-
-    public func getThreadPriority() {
-        return threadPriority
-    }
-
-    public func setThreadPriority(threadPriority: Int64) {
-        this.threadPriority = threadPriority
-    }
 }

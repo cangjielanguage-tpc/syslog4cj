@@ -1,6 +1,5 @@
-package syslog4cj.impl.net.tcp.tls
+package syslog4cj.impl.net
 
-import syslog4cj.impl.net.tcp.TCPNetSyslogConfig
 import syslog4cj.impl.AbstractSyslogWriter
 import net.tls.TlsClientConfig
 

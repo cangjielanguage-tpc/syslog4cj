@@ -1,6 +1,5 @@
-package syslog4cj.impl.net.tcp
+package syslog4cj.impl.net
 
-import syslog4cj.impl.net.AbstractNetSyslogConfig
 import syslog4cj.impl.AbstractSyslogWriter
 import syslog4cj.constants.*
 

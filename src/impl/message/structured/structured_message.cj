@@ -4,19 +4,20 @@ import syslog4cj.constants.STRUCTURED_DATA_NILVALUE
 import syslog4cj.constants.STRUCTURED_DATA_EMPTY_VALUE
 import std.collection.Map
 import std.collection.HashMap
+import std.overflow.WrappingOp
 
-public class StructuredSyslogMessage <: StructuredSyslogMessageIF & ToString {
+public class StructuredSyslogMessage <: StructuredSyslogMessageIF & ToString & Hashable & Equatable<StructuredSyslogMessage> {
     public static let EMPTY_STRUCTURED_DATA_PREFIX = "- - "
     public static let EMPTY_STRUCTURED_DATA_PREFIX_LENGTH = EMPTY_STRUCTURED_DATA_PREFIX.size
 
     private let messageId: String
     private let procId: String
-    private let structuredData: Map<String, Map<String, String>>
+    private let structuredData: HashMap<String, HashMap<String, String>>
     private let message: String
 
     public static func fromString(syslogMessageStr: String): StructuredSyslogMessage {
         if (syslogMessageStr.startsWith(EMPTY_STRUCTURED_DATA_PREFIX)) {
-            return StructuredSyslogMessage("", "", HashMap<String, Map<String, String>>(),
+            return StructuredSyslogMessage("", "", HashMap<String, HashMap<String, String>>(),
                 syslogMessageStr[EMPTY_STRUCTURED_DATA_PREFIX_LENGTH..])
         }
 
@@ -43,7 +44,7 @@ public class StructuredSyslogMessage <: StructuredSyslogMessageIF & ToString {
         }
 
         //STRUCTURED_DATA
-        let structuredData = HashMap<String, Map<String, String>>()
+        let structuredData = HashMap<String, HashMap<String, String>>()
         if (let Some(idx) <- syslogMessageStr.indexOf(STRUCTURED_DATA_EMPTY_VALUE)) {
             end = idx + 4
         } else {
@@ -164,12 +165,12 @@ public class StructuredSyslogMessage <: StructuredSyslogMessageIF & ToString {
     public init(
         messageId: String,
         procId: String,
-        structuredData: ?Map<String, Map<String, String>>,
+        structuredData: ?HashMap<String, HashMap<String, String>>,
         message: String
     ) {
         this.messageId = messageId
         this.procId = procId
-        this.structuredData = structuredData ?? HashMap<String, Map<String, String>>()
+        this.structuredData = structuredData ?? HashMap<String, HashMap<String, String>>()
         this.message = message
     }
 
@@ -235,6 +236,29 @@ public class StructuredSyslogMessage <: StructuredSyslogMessageIF & ToString {
 
     public func getProcId() {
         return procId
+    }
+
+    public override func hashCode(): Int64 {
+        let prime = 31
+        var result = 1
+        result = prime.wrappingMul(result).wrappingAdd(message.hashCode())
+        result = prime.wrappingMul(result).wrappingAdd(messageId.hashCode())
+        if (!structuredData.isEmpty()) {
+            result = prime.wrappingMul(result)
+            for ((sdId, sdParams) in structuredData) {
+                var subResult = prime.wrappingMul(sdId.hashCode())
+                for ((name, value) in sdParams) {
+                    subResult = subResult.wrappingAdd(prime.wrappingMul(name.hashCode()).wrappingAdd(value.hashCode()))
+                }
+                result = result.wrappingAdd(subResult)
+            }
+        }
+
+        return result
+    }
+
+    public operator override func ==(right: StructuredSyslogMessage) {
+        return message == right.message && messageId == right.messageId && structuredData == right.structuredData
     }
 
     public override func toString() {

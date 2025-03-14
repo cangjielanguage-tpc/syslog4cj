@@ -9,6 +9,7 @@ import syslog4cj.server.common.SyslogServerEventHandlerIF
 import syslog4cj.server.common.SyslogServerSessionEventHandlerIF
 import syslog4cj.server.common.SyslogServerSessionlessEventHandlerIF
 import syslog4cj.server.common.Session
+import syslog4cj.common.SyslogUtility
 import std.net.SocketAddress
 import std.net.UdpSocket
 import std.collection.Map
@@ -76,14 +77,14 @@ public abstract class AbstractSyslogServer <: SyslogServerIF {
         var event: ?SyslogServerEventIF = None;
 
         if (serverConfig.isUseStructuredData() && AbstractSyslogServer.isStructuredMessage(lineBytes)) {
-            event = StructuredSyslogServerEvent(lineBytes, lineBytesLength, inetAddr)
+            event = StructuredSyslogServerEvent(lineBytes, lineBytesLength, SyslogUtility.getIPAddress(inetAddr))
 
             if (serverConfig.getDateTimeFormatter().isSome()) {
                 (event as StructuredSyslogServerEvent).getOrThrow().setDateTimeFormatter(
                     serverConfig.getDateTimeFormatter().getOrThrow().format)
             }
         } else {
-            let e = SyslogServerEvent(lineBytes, lineBytesLength, inetAddr)
+            let e = SyslogServerEvent(lineBytes, lineBytesLength, SyslogUtility.getIPAddress(inetAddr))
             e.parse()
             event = e
         }
@@ -95,9 +96,9 @@ public abstract class AbstractSyslogServer <: SyslogServerIF {
         var event: ?SyslogServerEventIF = None
 
         if (serverConfig.isUseStructuredData() && AbstractSyslogServer.isStructuredMessage(line)) {
-            event = StructuredSyslogServerEvent(line, inetAddr)
+            event = StructuredSyslogServerEvent(line, SyslogUtility.getIPAddress(inetAddr))
         } else {
-            let e = SyslogServerEvent(line, inetAddr)
+            let e = SyslogServerEvent(line, SyslogUtility.getIPAddress(inetAddr))
             e.parse()
             event = e
         }

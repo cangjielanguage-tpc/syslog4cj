@@ -1,4 +1,4 @@
-package syslog4cj.impl.net.tcp
+package syslog4cj.impl.net
 
 import syslog4cj.impl.AbstractSyslogWriter
 import syslog4cj.impl.AbstractSyslog
@@ -65,7 +65,7 @@ public open class TCPNetSyslogWriter <: AbstractSyslogWriter {
             newSocket.linger = _config.getSoLingerSeconds() * Duration.second
         }
 
-        if (_config.isKeepAlive()) {
+        if (_config.isKeepAlive() && keepalive) {
             newSocket.keepAlive = SocketKeepAliveConfig()
         }
         newSocket.connect()

@@ -1,4 +1,4 @@
-package syslog4cj.impl.unix.socket
+package syslog4cj.impl.unix
 
 import syslog4cj.common.SyslogRuntimeException
 import syslog4cj.impl.AbstractSyslog
@@ -47,6 +47,7 @@ public class UnixSocketSyslog <: AbstractSyslog {
 
     public override func shutdown(): Unit {
         this.socket?.close()
+        this.socket = None
     }
 
     public override func getWriter(): ?AbstractSyslogWriter {

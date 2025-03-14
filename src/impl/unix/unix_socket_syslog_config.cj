@@ -1,4 +1,4 @@
-package syslog4cj.impl.unix.socket
+package syslog4cj.impl.unix
 
 import syslog4cj.impl.AbstractSyslogConfig
 import syslog4cj.common.SyslogRuntimeException

@@ -1,8 +1,7 @@
-package syslog4cj.impl.net.udp
+package syslog4cj.impl.net
 
 import syslog4cj.common.SyslogConfigIF
 import syslog4cj.common.SyslogRuntimeException
-import syslog4cj.impl.net.AbstractNetSyslog
 import syslog4cj.impl.AbstractSyslogWriter
 import std.net.UdpSocket
 import std.net.SocketException

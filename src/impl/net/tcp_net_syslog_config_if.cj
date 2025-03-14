@@ -1,6 +1,5 @@
-package syslog4cj.impl.net.tcp
+package syslog4cj.impl.net
 
-import syslog4cj.impl.net.AbstractNetSyslogConfigIF
 
 /**
  * TCP 网络 Syslog 配置接口

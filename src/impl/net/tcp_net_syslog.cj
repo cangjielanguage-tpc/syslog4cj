@@ -1,9 +1,8 @@
-package syslog4cj.impl.net.tcp
+package syslog4cj.impl.net
 
 import syslog4cj.common.SyslogIF
 import syslog4cj.common.SyslogRuntimeException
 import syslog4cj.common.SyslogConfigIF
-import syslog4cj.impl.net.AbstractNetSyslog
 import syslog4cj.impl.AbstractSyslogWriter
 import std.sync.ReentrantMutex
 

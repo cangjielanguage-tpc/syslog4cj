@@ -1,0 +1,6 @@
+package syslog4cj.constants
+
+public const SERVER_SHUTDOWN_WAIT_DEFAULT = 500
+public const SERVER_SOCKET_BACKLOG_DEFAULT = 50
+public const TCP_MAX_ACTIVE_SOCKETS_DEFAULT = 0
+public const TCP_MAX_ACTIVE_SOCKETS_BEHAVIOR_DEFAULT: Byte = 0

@@ -6,30 +6,32 @@ import std.time.DateTimeFormat
 import std.net.SocketAddress
 import std.time.TimeZone
 import syslog4cj.impl.message.structured.StructuredSyslogMessage
+import std.net.IPAddress
 
 public class StructuredSyslogServerEvent <: SyslogServerEvent {
     protected var applicationName: String = STRUCTURED_DATA_APP_NAME_DEFAULT_VALUE
     protected var processId = String.empty
     protected var dateTimeFormatter: ?DateTimeFormat = None
 
-    public init(message: Array<Byte>, length: Int64, inetAddress: SocketAddress) {
+    public init(message: Array<Byte>, length: Int64, inetAddress: IPAddress) {
         super()
         initialize(message, length, inetAddress, None)
         parse()
     }
 
-    public init(message: Array<Byte>, length: Int64, inetAddres: SocketAddress, sysLogServerTimeZone: TimeZone) {
+    public init(message: Array<Byte>, length: Int64, inetAddres: IPAddress, sysLogServerTimeZone: TimeZone) {
         super()
         initialize(message, length, inetAddres, sysLogServerTimeZone)
         parse()
     }
 
-    public init(message: String, inetAddress: SocketAddress) {
+    public init(message: String, inetAddress: IPAddress) {
         super()
         initialize(message, inetAddress, None)
         parse()
     }
-    public StructuredSyslogServerEvent(message: String, inetAddress: SocketAddress, sysLogServerTimeZone: TimeZone) {
+    
+    public StructuredSyslogServerEvent(message: String, inetAddress: IPAddress, sysLogServerTimeZone: TimeZone) {
         super()
         initialize(message, inetAddress, sysLogServerTimeZone)
         parse()
@@ -37,7 +39,7 @@ public class StructuredSyslogServerEvent <: SyslogServerEvent {
 
     public func getDateTimeFormatter(): DateTimeFormat {
         if (dateTimeFormatter.isNone()) {
-            this.dateTimeFormatter = DateTimeFormat.RFC3339
+            this.dateTimeFormatter = DateTimeFormat.of("yyyy-MM-ddTHH:mm:ss.SOO")
         }
 
         return dateTimeFormatter.getOrThrow()
@@ -79,7 +81,7 @@ public class StructuredSyslogServerEvent <: SyslogServerEvent {
     protected func parseDate() {
         // skip VERSION field
         var i = this.message.indexOf(' ')
-        this.message = this.message[i.getOrThrow() + 1..message.size]
+        this.message = this.message[i.getOrThrow() + 1..]
 
         // parse the date
         i = this.message.indexOf(' ')
@@ -92,10 +94,10 @@ public class StructuredSyslogServerEvent <: SyslogServerEvent {
                 if (!hasTimeZone(dateString) && sysLogServerTimeZone.isSome()) {
                     formatter = formatter + sysLogServerTimeZone.getOrThrow().id
                 }
-
                 this.date = DateTime.parse(dateString, formatter)
-                this.message = this.message[dateString.size + 1..message.size]
+                this.message = this.message[dateString.size + 1..]
             } catch (e: Exception) {
+                e.printStackTrace()
                 super.parseDate()
             }
         }
@@ -103,7 +105,7 @@ public class StructuredSyslogServerEvent <: SyslogServerEvent {
 
     protected func parseHost(): Unit {
         var i = this.message.indexOf(' ')
-
+        
         if (i.isSome()) {
             var rel_i = i.getOrThrow()
             this.host = this.message[0..rel_i].trimAscii()

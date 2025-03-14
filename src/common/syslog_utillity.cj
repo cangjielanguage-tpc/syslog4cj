@@ -1,7 +1,9 @@
 package syslog4cj.common
 
 import syslog4cj.constants.*
+import std.net.SocketAddress
 import std.net.IPAddress
+import std.net.IPSocketAddress
 import std.net.IPv4Address
 
 /**
@@ -209,5 +211,14 @@ public class SyslogUtility {
         } else {
             return "UNKNOWN"
         }
+    }
+
+    /**
+     * 获取SocketAddress中的IP地址
+     * @param socketAddress socket地址
+     * @return IP地址
+     */
+    public static func getIPAddress(socketAddress: SocketAddress) {
+        return IPSocketAddress.parse(socketAddress.toString()).address
     }
 }
