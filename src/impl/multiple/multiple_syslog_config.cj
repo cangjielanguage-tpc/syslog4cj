@@ -44,11 +44,11 @@ public class MultipleSyslogConfig <: SyslogConfigIF {
     }
 
     public override func addBackLogHandler(_: SyslogBackLogHandlerIF) {
-        throw SyslogRuntimeException("MultipleSyslog is an aggregator please set the individual protocols")
+        throw SyslogRuntimeException("MultipleSyslog is an aggregator; please set the individual protocols")
     }
 
     public override func addMessageModifier(_: SyslogMessageModifierIF) {
-        throw SyslogRuntimeException("MultipleSyslog is an aggregator please set the individual protocols")
+        throw SyslogRuntimeException("MultipleSyslog is an aggregator; please set the individual protocols")
     }
 
     public override func getFacility() {
@@ -72,11 +72,11 @@ public class MultipleSyslogConfig <: SyslogConfigIF {
     }
 
     public override func insertBackLogHandler(_: Int64, _: SyslogBackLogHandlerIF) {
-        throw SyslogRuntimeException("MultipleSyslog is an aggregator please set the individual protocols")
+        throw SyslogRuntimeException("MultipleSyslog is an aggregator; please set the individual protocols")
     }
 
     public override func insertMessageModifier(_: Int64, _: SyslogMessageModifierIF) {
-        throw SyslogRuntimeException("MultipleSyslog is an aggregator please set the individual protocols")
+        throw SyslogRuntimeException("MultipleSyslog is an aggregator; please set the individual protocols")
     }
 
     public override func isIncludeIdentInMessageModifier() {
@@ -100,63 +100,63 @@ public class MultipleSyslogConfig <: SyslogConfigIF {
     }
 
     public override func removeAllBackLogHandlers() {
-        throw SyslogRuntimeException("MultipleSyslog is an aggregator please set the individual protocols")
+        throw SyslogRuntimeException("MultipleSyslog is an aggregator; please set the individual protocols")
     }
 
     public override func removeAllMessageModifiers() {
-        throw SyslogRuntimeException("MultipleSyslog is an aggregator please set the individual protocols")
+        throw SyslogRuntimeException("MultipleSyslog is an aggregator; please set the individual protocols")
     }
 
     public override func removeBackLogHandler(_: Int64) {
-        throw SyslogRuntimeException("MultipleSyslog is an aggregator please set the individual protocols")
+        throw SyslogRuntimeException("MultipleSyslog is an aggregator; please set the individual protocols")
     }
 
     public override func removeMessageModifier(_: Int64) {
-        throw SyslogRuntimeException("MultipleSyslog is an aggregator please set the individual protocols")
+        throw SyslogRuntimeException("MultipleSyslog is an aggregator; please set the individual protocols")
     }
 
     public override func setFacility(_: Int64) {
-        throw SyslogRuntimeException("MultipleSyslog is an aggregator please set the individual protocols")
+        throw SyslogRuntimeException("MultipleSyslog is an aggregator; please set the individual protocols")
     }
 
     public override func setFacility(_: String) {
-        throw SyslogRuntimeException("MultipleSyslog is an aggregator please set the individual protocols")
+        throw SyslogRuntimeException("MultipleSyslog is an aggregator; please set the individual protocols")
     }
 
     public override func setHost(_: String) {
-        throw SyslogRuntimeException("MultipleSyslog is an aggregator please set the individual protocols")
+        throw SyslogRuntimeException("MultipleSyslog is an aggregator; please set the individual protocols")
     }
 
     public override func setIdent(_: String) {
-        throw SyslogRuntimeException("MultipleSyslog is an aggregator please set the individual protocols")
+        throw SyslogRuntimeException("MultipleSyslog is an aggregator; please set the individual protocols")
     }
 
     public override func setLocalName(_: String) {
-        throw SyslogRuntimeException("MultipleSyslog is an aggregator please set the individual protocols")
+        throw SyslogRuntimeException("MultipleSyslog is an aggregator; please set the individual protocols")
     }
 
     public override func setIncludeIdentInMessageModifier(_: Bool) {
-        throw SyslogRuntimeException("MultipleSyslog is an aggregator please set the individual protocols")
+        throw SyslogRuntimeException("MultipleSyslog is an aggregator; please set the individual protocols")
     }
 
     public override func setPort(_: UInt16) {
-        throw SyslogRuntimeException("MultipleSyslog is an aggregator please set the individual protocols")
+        throw SyslogRuntimeException("MultipleSyslog is an aggregator; please set the individual protocols")
     }
 
     public override func setSendLocalName(_: Bool) {
-        throw SyslogRuntimeException("MultipleSyslog is an aggregator please set the individual protocols")
+        throw SyslogRuntimeException("MultipleSyslog is an aggregator; please set the individual protocols")
     }
 
     public override func setSendLocalTimestamp(_: Bool) {
-        throw SyslogRuntimeException("MultipleSyslog is an aggregator please set the individual protocols")
+        throw SyslogRuntimeException("MultipleSyslog is an aggregator; please set the individual protocols")
     }
 
     public override func setThrowExceptionOnInitialize(_: Bool) {
-        throw SyslogRuntimeException("MultipleSyslog is an aggregator please set the individual protocols")
+        throw SyslogRuntimeException("MultipleSyslog is an aggregator; please set the individual protocols")
     }
 
     public override func setThrowExceptionOnWrite(_: Bool) {
-        throw SyslogRuntimeException("MultipleSyslog is an aggregator please set the individual protocols")
+        throw SyslogRuntimeException("MultipleSyslog is an aggregator; please set the individual protocols")
     }
 
     public override func getMaxMessageLength() {
@@ -164,7 +164,7 @@ public class MultipleSyslogConfig <: SyslogConfigIF {
     }
 
     public override func setMaxMessageLength(_: Int64) {
-        throw SyslogRuntimeException("MultipleSyslog is an aggregator please set the individual protocols")
+        throw SyslogRuntimeException("MultipleSyslog is an aggregator; please set the individual protocols")
     }
 
     public override func isTruncateMessage() {
@@ -172,7 +172,7 @@ public class MultipleSyslogConfig <: SyslogConfigIF {
     }
 
     public override func setTruncateMessage(_: Bool) {
-        throw SyslogRuntimeException("MultipleSyslog is an aggregator please set the individual protocols")
+        throw SyslogRuntimeException("MultipleSyslog is an aggregator; please set the individual protocols")
     }
 
     public override func isUseStructuredData() {
@@ -180,6 +180,6 @@ public class MultipleSyslogConfig <: SyslogConfigIF {
     }
 
     public override func setUseStructuredData(_: Bool) {
-        throw SyslogRuntimeException("MultipleSyslog is an aggregator please set the individual protocols")
+        throw SyslogRuntimeException("MultipleSyslog is an aggregator; please set the individual protocols")
     }
 }

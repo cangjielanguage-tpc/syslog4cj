@@ -163,4 +163,15 @@ class StructuredSyslogMessageTest {
         @Assert(message.getMessageId(), "")
         @Assert(message.getStructuredData().isEmpty())
     }
+
+    @TestCase
+    public func testHashcode() {
+        let message1 = StructuredSyslogMessage.fromString("mId [d1 k1=\"v1\"][d2 k1=\"v1\" k2=\"v2\" k3=\"v3\"] msg")
+        let message2 = StructuredSyslogMessage.fromString("mId [d1 k1=\"v1\"][d2 k3=\"v3\" k1=\"v1\" k2=\"v2\"] msg")
+        let message3 = StructuredSyslogMessage.fromString("mId [d2 k2=\"v2\" k1=\"v1\" k3=\"v3\"][d1 k1=\"v1\"] msg")
+        @Assert(message1.hashCode(), message2.hashCode())
+        @Assert(message1.hashCode(), message3.hashCode())
+        @Assert(message1, message2)
+        @Assert(message1, message3)
+    }
 }

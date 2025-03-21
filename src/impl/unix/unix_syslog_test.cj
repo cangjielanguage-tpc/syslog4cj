@@ -1,6 +1,8 @@
 package syslog4cj.impl.unix
 
 import syslog4cj.constants.FACILITY_KERN
+import std.unittest.testmacro.*
+import std.unittest.*
 
 @When[os != "Windows"]
 @Test

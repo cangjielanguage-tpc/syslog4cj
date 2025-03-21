@@ -458,9 +458,9 @@ public abstract class AbstractSyslog <: SyslogIF {
                     actualAvailableLen = left
                 }
 
-                if (actualAvailableLen < 0) {
+                if (actualAvailableLen <= 0) {
                     throw SyslogRuntimeException(
-                        "Message length < 0; recommendation: increase the size of maxMessageLength")
+                        "Message length <= 0; recommendation: increase the size of maxMessageLength")
                 }
 
                 let data = messageProcessor.createPacketData(h, m, pos, actualAvailableLen,

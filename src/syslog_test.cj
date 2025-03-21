@@ -5,9 +5,9 @@ import syslog4cj.server.*
 import syslog4cj.server.impl.net.*
 import syslog4cj.common.*
 import syslog4cj.impl.net.*
+import syslog4cj.constants.*
 import std.net.SocketAddress
 import std.console.Console
-import syslog4cj.constants.*
 import std.random.*
 import std.console.*
 import std.reflect.TypeInfo

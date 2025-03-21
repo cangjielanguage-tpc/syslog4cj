@@ -6,7 +6,6 @@ import std.time.TimeZone
 import std.net.IPAddress
 import std.collection.concurrent.NonBlockingQueue
 import std.unittest.TimeNow
-import std.unicode.UnicodeExtension
 import std.time.DateTimeFormat
 import std.regex.Matcher
 import std.regex.Regex
