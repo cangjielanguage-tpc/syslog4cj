@@ -128,19 +128,19 @@ public class MultipleSyslog <: SyslogIF {
     }
 
     public override func setMessageProcessor(_: SyslogMessageProcessorIF) {
-        throw SyslogRuntimeException("MultipleSyslog is an aggregator please set the individual protocols")
+        throw SyslogRuntimeException("MultipleSyslog is an aggregator; please set the individual protocols")
     }
 
     public override func getMessageProcessor() {
-        throw SyslogRuntimeException("MultipleSyslog is an aggregator please set the individual protocols")
+        throw SyslogRuntimeException("MultipleSyslog is an aggregator; please set the individual protocols")
     }
 
     public override func setStructuredMessageProcessor(_: SyslogMessageProcessorIF) {
-        throw SyslogRuntimeException("MultipleSyslog is an aggregator please set the individual protocols")
+        throw SyslogRuntimeException("MultipleSyslog is an aggregator; please set the individual protocols")
     }
 
     public override func getStructuredMessageProcessor() {
-        throw SyslogRuntimeException("MultipleSyslog is an aggregator please set the individual protocols")
+        throw SyslogRuntimeException("MultipleSyslog is an aggregator; please set the individual protocols")
     }
 
     public override func getProtocol() {

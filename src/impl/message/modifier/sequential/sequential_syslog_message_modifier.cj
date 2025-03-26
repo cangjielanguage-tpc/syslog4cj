@@ -25,17 +25,15 @@ public class SequentialSyslogMessageModifier <: SyslogMessageModifierIF {
     }
 
     protected func pad(number: Int64) {
-        var buffer = StringBuilder(number.toString())
-        while (buffer.size < this.config.getOrThrow().getLastNumberDigits()) {
-            buffer.append(0, this.config.getOrThrow().getPadChar())
-        }
-
-        return buffer.toString()
+        return number
+            .toString()
+            .padStart(this.config.getOrThrow().getLastNumberDigits(), padding: this.config.getOrThrow().getPadChar())
     }
 
     public func setNextSequence(level: Int64, nextSequence: Int64) {
-        if (nextSequence >= this.config.getOrThrow().getFirstNumber() && nextSequence < this.config.getOrThrow().getLastNumber()) {
-            synchronized (lock) {
+        if (nextSequence >= this.config.getOrThrow().getFirstNumber() && nextSequence <
+            this.config.getOrThrow().getLastNumber()) {
+            synchronized(lock) {
                 this.currentSequence[level] = nextSequence
             }
         }
@@ -44,12 +42,11 @@ public class SequentialSyslogMessageModifier <: SyslogMessageModifierIF {
     protected func nextSequence(level: Int64) {
         var sequence = -1
 
-        synchronized (lock) {
+        synchronized(lock) {
             sequence = this.currentSequence[level]
 
             if (this.currentSequence[level] >= this.config.getOrThrow().getLastNumber()) {
                 this.currentSequence[level] = this.config.getOrThrow().getFirstNumber()
-
             } else {
                 this.currentSequence[level]++
             }
@@ -59,7 +56,6 @@ public class SequentialSyslogMessageModifier <: SyslogMessageModifierIF {
 
         if (this.config.getOrThrow().isUsePadding()) {
             _sequence = pad(sequence)
-
         } else {
             _sequence = sequence.toString()
         }

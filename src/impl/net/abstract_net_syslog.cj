@@ -28,8 +28,8 @@ public abstract class AbstractNetSyslog <: AbstractSyslog {
     }
 
     /**
-     * 获取本地主机的ip地址，使用缓存（如果配置了缓存）
-     * @return 本地主机的ip地址
+     * 获取目标主机的ip地址，使用缓存（如果配置了缓存）
+     * @return 目标主机的ip地址
      */
     public func getHostAddress(): IPAddress {
         let hostAddress: IPAddress

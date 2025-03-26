@@ -105,7 +105,7 @@ public open class TCPNetSyslogConfig <: AbstractNetSyslogConfig & TCPNetSyslogCo
      * @param delimiterSequence 分隔符序列字符串
      */
     public func setDelimiterSequence(delimiterSequence: String) {
-        this.delimiterSequence = delimiterSequence.toArray()
+        this.setDelimiterSequence(delimiterSequence.toArray())
     }
 
     /**

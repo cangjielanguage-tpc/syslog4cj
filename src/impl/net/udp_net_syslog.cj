@@ -35,11 +35,7 @@ public class UDPNetSyslog <: AbstractNetSyslog {
                 s.bind()
                 this.socket = s
             } catch (se: SocketException) {
-                if (initialize) {
-                    if (this.syslogConfig.getOrThrow().isThrowExceptionOnInitialize()) {
-                        throw SyslogRuntimeException(se.toString())
-                    }
-                } else {
+                if (!initialize || this.syslogConfig.getOrThrow().isThrowExceptionOnInitialize()) {
                     throw SyslogRuntimeException(se.toString())
                 }
             }
@@ -83,7 +79,8 @@ public class UDPNetSyslog <: AbstractNetSyslog {
                 this.socket.getOrThrow().sendTo(IPSocketAddress(hostAddress, _config.getPort()), message)
                 attempts = -1
             } catch (se: SocketException) {
-                if (attempts == (_config.getWriteRetries() + 1)) {
+                attempts++
+                if (attempts >= (_config.getWriteRetries() + 1)) {
                     throw SyslogRuntimeException(se.toString())
                 }
             }

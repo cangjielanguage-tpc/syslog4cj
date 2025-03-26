@@ -3,11 +3,11 @@ package syslog4cj.impl.message.modifier.mac
 import crypto.digest.*
 import encoding.base64.*
 import syslog4cj.common.SyslogRuntimeException
-import syslog4cj.impl.message.modifier.AbstractSyslogMessageModifierConfig;
+import syslog4cj.impl.message.modifier.AbstractSyslogMessageModifierConfig
 
 public class MacSyslogMessageModifierConfig <: AbstractSyslogMessageModifierConfig {
-    protected var algorithm: ?HashType = None
-    protected var key:?Array<UInt8> = None
+    protected var algorithm: HashType
+    protected var key: Array<UInt8>
 
     public init(algorithm: HashType, keyBytes: Array<UInt8>) {
         this.algorithm = algorithm
@@ -15,11 +15,12 @@ public class MacSyslogMessageModifierConfig <: AbstractSyslogMessageModifierConf
     }
 
     public init(algorithm: HashType, base64Key: String) {
-        this.algorithm = algorithm
-    
-        this.key = fromBase64String(base64Key).getOrThrow{
-            SyslogRuntimeException("key 解码失败")
+        this(
+            algorithm,
+            fromBase64String(base64Key).getOrThrow {
+                SyslogRuntimeException("key 解码失败")
             }
+        )
     }
 
     public static func createHmacSHA1(key: Array<UInt8>) {
@@ -65,5 +66,4 @@ public class MacSyslogMessageModifierConfig <: AbstractSyslogMessageModifierConf
     public func setKey(key: Array<UInt8>) {
         this.key = key
     }
-
 }

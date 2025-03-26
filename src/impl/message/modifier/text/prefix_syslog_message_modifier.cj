@@ -4,7 +4,7 @@ import syslog4cj.common.SyslogIF
 import syslog4cj.common.SyslogMessageModifierIF
 
 public class PrefixSyslogMessageModifier <: SyslogMessageModifierIF {
-    protected var prefix: ?String = None
+    protected var prefix = ""
     protected var delimiter = " "
 
     public init() {
@@ -22,7 +22,7 @@ public class PrefixSyslogMessageModifier <: SyslogMessageModifierIF {
         }
     }
 
-    public func getPrefix(): ?String {
+    public func getPrefix() {
         return this.prefix
     }
 
@@ -31,12 +31,10 @@ public class PrefixSyslogMessageModifier <: SyslogMessageModifierIF {
     }
 
     public func modify(syslog: SyslogIF, facility: Int64, level: Int64, message: String): String {
-        if (this.prefix.isNone()) {
-            return message
-        }else if (this.prefix.getOrThrow().trimAscii().isEmpty()) {
+        if (this.prefix.trimAscii().isEmpty()) {
             return message
         }
-        return this.prefix.getOrThrow() + this.delimiter + message
+        return this.prefix + this.delimiter + message
     }
 
     public func verify(message: String): Bool {

@@ -29,12 +29,11 @@ public abstract class AbstractSyslogMessageModifier <: SyslogMessageModifierIF {
             }
         } else {
             if (let Some(si) <- message.lastIndexOf(suffix)) {
-                if (let Some(pi) <- message.lastIndexOf(prefix, si)) {
+                if (let Some(pi) <- message.lastIndexOf(prefix)) {
                     messageAndModifier = [message[0..pi], message[pi + _prefix.size..si]]
                 }
             }
         }
-
         return messageAndModifier
     }
 

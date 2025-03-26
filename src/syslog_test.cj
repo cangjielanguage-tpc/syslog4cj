@@ -19,6 +19,10 @@ import std.unittest.testmacro.*
 
 @Test
 class SyslogTest {
+    private func sleep() {
+        sleep(Duration.millisecond * 200)
+    }
+
     @TestCase
     func testTcp() {
         let port = 30001u16
@@ -29,14 +33,14 @@ class SyslogTest {
             server.run()
             println("down")
         }
-        sleep(Duration.second)
+        sleep()
 
         let syslog = Syslog.getInstance(TCP).getOrThrow()
         syslog.getConfig().setPort(port)
         let random = Random()
         for (_ in 0..3) {
             syslog.info(random.nextInt64().toString())
-            sleep(Duration.second)
+            sleep()
         }
         syslog.shutdown()
         server.shutdown()
@@ -53,14 +57,14 @@ class SyslogTest {
             server.run()
             println("down")
         }
-        sleep(Duration.second)
+        sleep()
 
         let syslog = Syslog.getInstance(UDP).getOrThrow()
         syslog.getConfig().setPort(port)
         let random = Random()
         for (_ in 0..3) {
             syslog.info(random.nextInt64().toString())
-            sleep(Duration.second)
+            sleep()
         }
         syslog.shutdown()
         server.shutdown()
@@ -70,15 +74,16 @@ class SyslogTest {
     @TestCase
     func testTls() {
         let port = 30003u16
-        let server = SyslogServer.createInstance("tls", TlsTCPNetSyslogServerConfig("./server.crt", "./server.key")).
-            getOrThrow()
+        let server = SyslogServer
+            .createInstance("tls", TlsTCPNetSyslogServerConfig("./server.crt", "./server.key"))
+            .getOrThrow()
         server.getConfig().getOrThrow().addEventHandler(TestOutputEventHandler())
         server.getConfig().getOrThrow().setPort(port)
         let fu = spawn {
             server.run()
             println("down")
         }
-        sleep(Duration.second)
+        sleep()
 
         let config = TlsTCPNetSyslogConfig("127.0.0.1", port)
 
@@ -91,7 +96,7 @@ class SyslogTest {
         let random = Random()
         for (_ in 0..3) {
             syslog.info(random.nextInt64().toString())
-            sleep(Duration.second)
+            sleep()
         }
         syslog.shutdown()
         server.shutdown()
@@ -117,6 +122,31 @@ class SyslogTest {
         } catch (e: SyslogRuntimeException) {
             println(e)
         }
+
+        try {
+            Syslog.createInstance("", TCPNetSyslogConfig())
+            @Assert(false)
+        } catch (e: SyslogRuntimeException) {
+            println(e)
+        }
+
+        try {
+            Syslog.createInstance(TCP, TCPNetSyslogConfig())
+            @Assert(false)
+        } catch (e: SyslogRuntimeException) {
+            println(e)
+        }
+    }
+
+    @TestCase
+    func testDestory() {
+        let tcp = Syslog.getInstance(TCP).getOrThrow()
+        Syslog.destroyInstance(tcp)
+        @Assert(!Syslog.exists(TCP))
+
+        @Assert(Syslog.exists(UDP))
+        Syslog.destroyInstance(UDP)
+        @Assert(!Syslog.exists(UDP))
     }
 }
 

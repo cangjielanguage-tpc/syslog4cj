@@ -7,6 +7,7 @@ import std.time.*
 import syslog4cj.Syslog
 import syslog4cj.constants.*
 import syslog4cj.impl.message.structured.StructuredSyslogMessage
+import syslog4cj.impl.message.processor.SyslogMessageProcessor
 import syslog4cj.impl.AbstractSyslog
 import syslog4cj.impl.AbstractSyslogConfig
 import syslog4cj.impl.AbstractSyslogWriter
@@ -45,14 +46,20 @@ class MultipleSyslogTest {
         Syslog.getInstance("tcp").getOrThrow().getConfig().setPort(30005)
         Syslog.getInstance("udp").getOrThrow().getConfig().setPort(30006)
 
-        let syslog = MultipleSyslog()
+        let multiClient = MultipleSyslog()
         let config = MultipleSyslogConfig(["tcp"])
         config.addProtocol("udp")
-        syslog.initialize("test", config)
-        syslog.info("test multiple")
-
+        multiClient.initialize("test", config)
+        multiClient.info("test multiple")
+        multiClient.flush()
         server.get()
+        multiClient.shutdown()
         Syslog.shutdown()
+
+        // do nothing
+        multiClient.backLog(LEVEL_INFO, "", "")
+        multiClient.backLog(LEVEL_INFO, "", SyslogRuntimeException())
+        @Assert(multiClient.getProtocol(), "test")
     }
 
     @TestCase
@@ -100,6 +107,36 @@ class MultipleSyslogTest {
         let time = DateTime.of(year: 2025, month: 3, dayOfMonth: 21, timeZone: TimeZone.Local)
         multiple.log(LEVEL_INFO, "test", time)
         multiple.log(LEVEL_INFO, message, time)
+    }
+
+    @TestCase
+    func testException() {
+        let emsg = "MultipleSyslog is an aggregator; please set the individual protocols"
+        let multiple = MultipleSyslog()
+        try {
+            multiple.setMessageProcessor(SyslogMessageProcessor.defaultInstance)
+            @Assert(false)
+        } catch (e: SyslogRuntimeException) {
+            @Assert(e.message, emsg)
+        }
+        try {
+            multiple.getMessageProcessor()
+            @Assert(false)
+        } catch (e: SyslogRuntimeException) {
+            @Assert(e.message, emsg)
+        }
+        try {
+            multiple.setStructuredMessageProcessor(SyslogMessageProcessor.defaultInstance)
+            @Assert(false)
+        } catch (e: SyslogRuntimeException) {
+            @Assert(e.message, emsg)
+        }
+        try {
+            multiple.getStructuredMessageProcessor()
+            @Assert(false)
+        } catch (e: SyslogRuntimeException) {
+            @Assert(e.message, emsg)
+        }
     }
 }
 

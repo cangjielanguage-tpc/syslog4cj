@@ -11,6 +11,13 @@ public class TlsTCPNetSyslogConfig <: TCPNetSyslogConfig {
 
     /**
      * 构造函数
+     */
+    public init() {
+        super()
+    }
+
+    /**
+     * 构造函数
      * @param facility 设施码
      * @param host 主机地址
      * @param port 端口号
