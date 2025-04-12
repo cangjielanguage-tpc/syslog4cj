@@ -55,7 +55,7 @@ public abstract class AbstractSyslogServer <: SyslogServerIF {
     }
 
     protected static func isStructuredMessage(receiveData: Array<Byte>): Bool {
-        var receiveDataString: String = receiveData.toString()
+        var receiveDataString: String = String.fromUtf8(receiveData)
         var isStructuredMessage: Bool = isStructuredMessage(receiveDataString)
         return isStructuredMessage
     }
@@ -63,19 +63,21 @@ public abstract class AbstractSyslogServer <: SyslogServerIF {
     protected static func isStructuredMessage(receiveData: String): Bool {
         var idx: ?Int64 = receiveData.indexOf(">")
 
+        print("get date:${receiveData}")
+
         if (idx.isSome()) {
             // If there's a numerical VERSION field after the <priority>, return true.
             if (receiveData.size > idx.getOrThrow() + 1 && receiveData[idx.getOrThrow() + 1].isAsciiNumber()) {
-                return true
+               return true
             }
         }
+
         return false
     }
 
     protected static func createEvent(serverConfig: SyslogServerConfigIF, lineBytes: Array<Byte>,
         lineBytesLength: Int64, inetAddr: SocketAddress): SyslogServerEventIF {
         var event: ?SyslogServerEventIF = None;
-
         if (serverConfig.isUseStructuredData() && AbstractSyslogServer.isStructuredMessage(lineBytes)) {
             event = StructuredSyslogServerEvent(lineBytes, lineBytesLength, SyslogUtility.getIPAddress(inetAddr))
 
@@ -84,8 +86,7 @@ public abstract class AbstractSyslogServer <: SyslogServerIF {
                     serverConfig.getDateTimeFormatter().getOrThrow().format)
             }
         } else {
-            let e = SyslogServerEvent(lineBytes, lineBytesLength, SyslogUtility.getIPAddress(inetAddr))
-            e.parse()
+            let e = SyslogServerEvent.createSyslogServerEvent(lineBytes, lineBytesLength, SyslogUtility.getIPAddress(inetAddr))
             event = e
         }
 
@@ -98,8 +99,7 @@ public abstract class AbstractSyslogServer <: SyslogServerIF {
         if (serverConfig.isUseStructuredData() && AbstractSyslogServer.isStructuredMessage(line)) {
             event = StructuredSyslogServerEvent(line, SyslogUtility.getIPAddress(inetAddr))
         } else {
-            let e = SyslogServerEvent(line, SyslogUtility.getIPAddress(inetAddr))
-            e.parse()
+            let e = SyslogServerEvent.createSyslogServerEvent(line, SyslogUtility.getIPAddress(inetAddr))
             event = e
         }
 

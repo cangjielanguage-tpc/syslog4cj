@@ -36,36 +36,45 @@ public open class SyslogServerEvent <: SyslogServerEventIF {
     protected SyslogServerEvent() {
     }
 
-    public init(message: String, socketAddress: IPAddress) {
-        this.rawString = message
-        this.rawLength = message.size
-        this.socketAddress = socketAddress
-        this.message = message
-        // parse()
+    public static func createSyslogServerEvent(message: String, socketAddress: IPAddress): SyslogServerEvent {
+        let temp_SyslogServerEvent = SyslogServerEvent()
+        temp_SyslogServerEvent.rawString = message
+        temp_SyslogServerEvent.rawLength = message.size
+        temp_SyslogServerEvent.socketAddress = socketAddress
+        temp_SyslogServerEvent.message = message
+        temp_SyslogServerEvent.parse()
+        return temp_SyslogServerEvent
     }
 
-    public init(message: String, socketAddress: IPAddress, sysLogServerTimeZone: TimeZone) {
-        this.rawString = message
-        this.rawLength = message.size
-        this.socketAddress = socketAddress
-        this.message = message
-        this.sysLogServerTimeZone = sysLogServerTimeZone
-        //parse()
+    public static func createSyslogServerEvent(message: String, socketAddress: IPAddress, sysLogServerTimeZone: TimeZone): SyslogServerEvent {
+        let temp_SyslogServerEvent = SyslogServerEvent()
+        temp_SyslogServerEvent.rawString = message
+        temp_SyslogServerEvent.rawLength = message.size
+        temp_SyslogServerEvent.socketAddress = socketAddress
+        temp_SyslogServerEvent.message = message
+        temp_SyslogServerEvent.sysLogServerTimeZone = sysLogServerTimeZone
+        temp_SyslogServerEvent.parse()
+        return temp_SyslogServerEvent
     }
 
-    public init(message: Array<Byte>, length: Int64, socketAddress: IPAddress) {
-        this.rawBytes = message
-        this.rawLength = length
-        this.socketAddress = socketAddress
-        //parse()
+    public static func createSyslogServerEvent(message: Array<Byte>, length: Int64, socketAddress: IPAddress): SyslogServerEvent {
+        let temp_SyslogServerEvent = SyslogServerEvent()
+        temp_SyslogServerEvent.rawBytes = message
+        temp_SyslogServerEvent.rawLength = length
+        temp_SyslogServerEvent.socketAddress = socketAddress
+        temp_SyslogServerEvent.parse()
+        return temp_SyslogServerEvent
     }
 
-    public init(message: Array<Byte>, length: Int64, socketAddress: IPAddress, sysLogServerTimeZone: TimeZone) {
-        this.rawBytes = message
-        this.rawLength = length
-        this.socketAddress = socketAddress
-        this.sysLogServerTimeZone = sysLogServerTimeZone
-        //parse()
+    public static func createSyslogServerEvent(message: Array<Byte>, length: Int64, socketAddress: IPAddress,
+        sysLogServerTimeZone: TimeZone): SyslogServerEvent {
+        let temp_SyslogServerEvent = SyslogServerEvent()
+        temp_SyslogServerEvent.rawBytes = message
+        temp_SyslogServerEvent.rawLength = length
+        temp_SyslogServerEvent.socketAddress = socketAddress
+        temp_SyslogServerEvent.sysLogServerTimeZone = sysLogServerTimeZone
+        temp_SyslogServerEvent.parse()
+        return temp_SyslogServerEvent
     }
 
     protected func initialize(message: String, socketAddress: IPAddress, sysLogServerTimeZone: ?TimeZone): Unit {
@@ -153,9 +162,6 @@ public open class SyslogServerEvent <: SyslogServerEventIF {
         return mather.allCount() != 0
     }
 
-    // TODO
-    //parsePriority()
-    //除了无参构造函数外，构造后需调用此函数，parse函数不能放在open类构造函数里
     protected func parse(): Unit {
         if (this.message.isEmpty()) {
             this.message = String.fromUtf8(this.rawBytes[0..rawLength])
@@ -168,8 +174,8 @@ public open class SyslogServerEvent <: SyslogServerEventIF {
                     var priority: Int64 = 0
                     try {
                         priority = Int64.tryParse(priorityStr).getOrThrow()
-                        this.facility = priority & (-1 << 3)
-                        this.level = priority - this.facility
+                        this.facility = priority >> 3
+                        this.level = priority - (this.facility << 3)
                         this.message = this.message[i + 1..message.size]
                         parseDate()
                     } catch (e: NoneValueException) {
@@ -247,9 +253,4 @@ public open class SyslogServerEvent <: SyslogServerEventIF {
     public func setMessage(message: String): Unit {
         this.message = message
     }
-
-    // public String getCharSet() {
-    //     return this.charSet;
-    // }
-
 }

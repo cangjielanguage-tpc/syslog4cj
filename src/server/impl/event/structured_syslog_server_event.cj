@@ -39,7 +39,7 @@ public class StructuredSyslogServerEvent <: SyslogServerEvent {
 
     public func getDateTimeFormatter(): DateTimeFormat {
         if (dateTimeFormatter.isNone()) {
-            this.dateTimeFormatter = DateTimeFormat.of("yyyy-MM-ddTHH:mm:ss.SOO")
+            this.dateTimeFormatter = DateTimeFormat.of(SYSLOG_DATEFORMAT_STRUCTURED)
         }
 
         return dateTimeFormatter.getOrThrow()

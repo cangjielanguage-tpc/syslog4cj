@@ -2,7 +2,6 @@ package syslog4cj.impl.message.pci
 
 import std.unittest.testmacro.*
 import std.unittest.*
-import std.posix.gethostname
 import std.time.DateTime
 import std.collection.HashMap
 

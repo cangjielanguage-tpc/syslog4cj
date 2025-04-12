@@ -38,10 +38,6 @@ public open class TCPNetSyslogServerConfig <: AbstractNetSyslogServerConfig & TC
         this.port = port
         this.backlog = backlog
     }
-
-    // public open func getSyslogServerClass(): ClassTypeInfo {
-    //     return TypeInfo.of(this)
-    // }
     
     /**
      * 创建 syslog server 实例

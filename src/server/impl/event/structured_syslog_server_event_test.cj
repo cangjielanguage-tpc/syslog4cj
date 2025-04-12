@@ -4,13 +4,15 @@ import std.unittest.testmacro.*
 import std.unittest.*
 import std.collection.*
 import std.net.IPv4Address
+import std.time.TimeZone
+import std.time.DateTimeFormat
 import syslog4cj.impl.message.structured.StructuredSyslogMessage
 
 @Test
 class StructuredSyslogMessageTest {
     @TestCase
     public func testMessageWithNulls() {
-        let message = "<134>1 2012-07-25T21:32:08.887+00:00 some-server.some.domain noprog qtp583592918-80437 95d42b22c48e4eadb59e61a182c102d4 [l@2 si=\"some-server-s4\" sc=\"/a/b-c/d\" ip=\"1.2.3.4\" m=\"GET\" u=\"http://1.2.3.4:8081/path/PATH:12345/path\" q=\"source=SERVICE\" rc=\"200\" t=\"12\"][co@2 auth-cookie=\"jskldjskldjasskljlaskjas\"][rs@2 some-header=\"4054630f-8d31-457c-b1ff-2f2b465d69ef\"] nomsg"
+        let message = "<134>1 2012-07-25T21:32:08+00:00 some-server.some.domain noprog qtp583592918-80437 95d42b22c48e4eadb59e61a182c102d4 [l@2 si=\"some-server-s4\" sc=\"/a/b-c/d\" ip=\"1.2.3.4\" m=\"GET\" u=\"http://1.2.3.4:8081/path/PATH:12345/path\" q=\"source=SERVICE\" rc=\"200\" t=\"12\"][co@2 auth-cookie=\"jskldjskldjasskljlaskjas\"][rs@2 some-header=\"4054630f-8d31-457c-b1ff-2f2b465d69ef\"] nomsg"
         let ev: StructuredSyslogServerEvent = StructuredSyslogServerEvent(message, IPv4Address.localhost)
         let msg: StructuredSyslogMessage = ev.getStructuredMessage()
         @Assert("95d42b22c48e4eadb59e61a182c102d4", msg.getMessageId())
@@ -21,7 +23,7 @@ class StructuredSyslogMessageTest {
 
     @TestCase
     public func testMessageWithEmptyStruct() {
-        let message = "<134>1 2012-07-25T21:32:08.887+00:00 some-server.some.domain noprog qtp583592918-80437 95d42b22c48e4eadb59e61a182c102d4 [l@2][a@3 a=\"b\\\"c\"]"
+        let message = "<134>1 2012-07-25T21:32:08+00:00 some-server.some.domain noprog qtp583592918-80437 95d42b22c48e4eadb59e61a182c102d4 [l@2][a@3 a=\"b\\\"c\"]"
         let ev: StructuredSyslogServerEvent = StructuredSyslogServerEvent(message, IPv4Address.localhost)
         let msg: StructuredSyslogMessage = ev.getStructuredMessage()
         @Assert("95d42b22c48e4eadb59e61a182c102d4", msg.getMessageId())
@@ -33,7 +35,7 @@ class StructuredSyslogMessageTest {
 
     @TestCase
     public func testMessageWithSpace() {
-        let message = "<134>1 2012-07-25T21:32:08.887+00:00 some-server.some.domain noprog qtp583592918-80437 95d42b22c48e4eadb59e61a182c102d4 [rh@12345 xxx=\"hell0 7|133454|00022f444ad7fe10ef5d0d536ae879f1\"]'"
+        let message = "<134>1 2012-07-25T21:32:08+00:00 some-server.some.domain noprog qtp583592918-80437 95d42b22c48e4eadb59e61a182c102d4 [rh@12345 xxx=\"hell0 7|133454|00022f444ad7fe10ef5d0d536ae879f1\"]'"
         let ev: StructuredSyslogServerEvent = StructuredSyslogServerEvent(message, IPv4Address.localhost)
         let msg: StructuredSyslogMessage = ev.getStructuredMessage()
         @Assert(msg.getStructuredData()["rh@12345"].isEmpty(), false)
@@ -56,17 +58,17 @@ class StructuredSyslogMessageTest {
 
         let rfc5424Events = ArrayList<String>()
         rfc5424Events.append(
-            "<4>1 2016-06-21T15:27:15.773+08:00 xiaoleidouglas kernel - - - [ 3132.531409] [UFW BLOCK] IN=enp9s0 OUT= MAC=01:2e:12:49:87:2b:01:36:1b:38:ad:80:08:50 SRC=219.15.121.109 DST=219.15.121.109 LEN=32 TOS=0x00 PREC=0x00 TTL=1 ID=0 PROTO=2"
+            "<4>1 2016-06-21T15:27:15+08:00 xiaoleidouglas kernel - - - [ 3132.531409] [UFW BLOCK] IN=enp9s0 OUT= MAC=01:2e:12:49:87:2b:01:36:1b:38:ad:80:08:50 SRC=219.15.121.109 DST=219.15.121.109 LEN=32 TOS=0x00 PREC=0x00 TTL=1 ID=0 PROTO=2"
         )
         rfc5424Events.append(
-            "<30>1 2016-06-21T15:27:27.627+08:00 xiaoleidouglas dhclient 1641 - -  DHCPREQUEST of 219.15.121.109 on wlp3s0 to 219.15.121.109 port 67 (xid=0x327a7f27)"
+            "<30>1 2016-06-21T15:27:27+08:00 xiaoleidouglas dhclient 1641 - -  DHCPREQUEST of 219.15.121.109 on wlp3s0 to 219.15.121.109 port 67 (xid=0x327a7f27)"
         )
         rfc5424Events.append(
-            "<6>1 2016-06-21T15:27:27.672+08:00 xiaoleidouglas NetworkManager 810 - -  <info>  [1466494047.6728]   address 219.15.121.109"
+            "<6>1 2016-06-21T15:27:27+08:00 xiaoleidouglas NetworkManager 810 - -  <info>  [1466494047.6728]   address 219.15.121.109"
         )
 
         for (message in rfc3164Events) {
-            let event = SyslogServerEvent(message, IPv4Address.localhost)
+            let event = SyslogServerEvent.createSyslogServerEvent(message, IPv4Address.localhost)
             event.parse()
             @Assert("xiaoleidouglas", event.getHost())
         }
@@ -77,5 +79,33 @@ class StructuredSyslogMessageTest {
             let msg: StructuredSyslogMessage = event.getStructuredMessage()
             @Assert(msg.getStructuredData().isEmpty())
         }
+    }
+
+    @TestCase
+    public func testStructuredSyslogServerEvent(){
+        let message = "<134>1 2012-07-25T21:32:08+00:00 some-server.some.domain noprog qtp583592918-80437 95d42b22c48e4eadb59e61a182c102d4 [l@2 si=\"some-server-s4\" sc=\"/a/b-c/d\" ip=\"1.2.3.4\" m=\"GET\" u=\"http://1.2.3.4:8081/path/PATH:12345/path\" q=\"source=SERVICE\" rc=\"200\" t=\"12\"][co@2 auth-cookie=\"jskldjskldjasskljlaskjas\"][rs@2 some-header=\"4054630f-8d31-457c-b1ff-2f2b465d69ef\"] nomsg"
+        let ev: StructuredSyslogServerEvent = StructuredSyslogServerEvent(message.toArray(),message.size, IPv4Address.localhost,TimeZone.Local)
+        let change_message="<12> changemessgae"
+
+        @Assert(ev.getFacility(),16)
+        @Assert(ev.getLevel(),6)
+        @Assert(ev.getRaw(),message.toArray())
+        @Assert(ev.getRawLength(),message.size)
+        @Assert(ev.getHost(),"some-server.some.domain")
+        @Assert(ev.getApplicationName(),"noprog")
+        @Assert(ev.isHostStrippedFromMessage(),false)
+        @Assert(ev.getProcessId(),"qtp583592918-80437")
+
+        ev.setDateTimeFormatter(DateTimeFormat.RFC3339.format)
+        ev.setLevel(3)
+        ev.setHost("changehost")
+        ev.setMessage(change_message)
+
+        @Assert(ev.getDateTimeFormatter().format,DateTimeFormat.RFC3339.format)
+        @Assert(ev.getLevel(),3)
+        @Assert(ev.getHost(),"changehost")
+        @Assert(ev.getMessage(),change_message)
+
+
     }
 }

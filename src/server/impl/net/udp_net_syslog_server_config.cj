@@ -15,7 +15,7 @@ public class UDPNetSyslogServerConfig <: AbstractNetSyslogServerConfig {
         this.port = port
     }
 
-    public UDPNetSyslogServerConfig(host: String) {
+    public init(host: String) {
         this.host = host
     }
 
@@ -37,10 +37,6 @@ public class UDPNetSyslogServerConfig <: AbstractNetSyslogServerConfig {
     public func setMaxMessageSize(maxMessageSize: Int64) {
         this.maxMessageSize = maxMessageSize
     }
-
-    // public func getSyslogServerClass(): ClassTypeInfo {
-    //     return TypeInfo.of(this)
-    // }
 
     /**
      * 创建 syslog server 实例

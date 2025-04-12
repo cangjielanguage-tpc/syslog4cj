@@ -55,7 +55,7 @@ public open class TCPNetSyslogServer <: AbstractSyslogServer {
         }
         if (this.thread.isSome()) {
             // TODO
-            this.thread.getOrThrow().cancel() //是不是要用future<>用来控制线程
+            this.thread.getOrThrow().cancel() 
             this.thread = None
         }
     }
@@ -71,8 +71,6 @@ public open class TCPNetSyslogServer <: AbstractSyslogServer {
 
             newServerSocket = TcpServerSocket(
                 bindAt: IPSocketAddress(hostname, this.syslogServerConfig.getOrThrow().getPort()))
-        //newServerSocket = factory.createServerSocket(this.syslogServerConfig.getPort(), this.tcpNetSyslogServerConfig.getBacklog(), inetAddress);
-
         } else {
             newServerSocket = TcpServerSocket(
                 bindAt: IPSocketAddress("0.0.0.0", this.syslogServerConfig.getOrThrow().getPort()))
@@ -187,7 +185,8 @@ public open class TCPNetSyslogSocketHandler {
             timeout = true
         } catch (se: SocketException) {
             if (se.message.indexOf("Connection reset by peer.").isNone() &&
-                se.message.indexOf("Socket is already closed").isNone()) {
+                se.message.indexOf("Socket is already closed").isNone()&&
+                se.message.indexOf("An existing connection was forcibly closed by the remote host.").isNone()) {
                 AbstractSyslogServer.handleException(session, server, remote, se)
             }
         } catch (e: Exception) {
