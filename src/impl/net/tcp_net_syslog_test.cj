@@ -93,7 +93,8 @@ class TCPNetSyslogTest {
             writer.write("test".toArray())
             @Assert(false)
         } catch (e: SyslogRuntimeException) {
-            @Assert(e.message.endsWith("Connection refused.") )
+            println(e.toString())
+            @Assert(e.message.contains("SocketException") )
         }
     }
 

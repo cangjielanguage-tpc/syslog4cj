@@ -174,8 +174,8 @@ public open class SyslogServerEvent <: SyslogServerEventIF {
                     var priority: Int64 = 0
                     try {
                         priority = Int64.tryParse(priorityStr).getOrThrow()
-                        this.facility = priority >> 3
-                        this.level = priority - (this.facility << 3)
+                        this.facility = priority & (-1 << 3)	
+                        this.level = priority - this.facility
                         this.message = this.message[i + 1..message.size]
                         parseDate()
                     } catch (e: NoneValueException) {

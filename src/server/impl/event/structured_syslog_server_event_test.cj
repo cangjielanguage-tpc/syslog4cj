@@ -7,6 +7,9 @@ import std.net.IPv4Address
 import std.time.TimeZone
 import std.time.DateTimeFormat
 import syslog4cj.impl.message.structured.StructuredSyslogMessage
+import syslog4cj.constants.FACILITY_LOCAL0
+import syslog4cj.constants.LEVEL_INFO
+import syslog4cj.constants.LEVEL_ERROR
 
 @Test
 class StructuredSyslogMessageTest {
@@ -87,8 +90,8 @@ class StructuredSyslogMessageTest {
         let ev: StructuredSyslogServerEvent = StructuredSyslogServerEvent(message.toArray(),message.size, IPv4Address.localhost,TimeZone.Local)
         let change_message="<12> changemessgae"
 
-        @Assert(ev.getFacility(),16)
-        @Assert(ev.getLevel(),6)
+        @Assert(ev.getFacility(),FACILITY_LOCAL0)
+        @Assert(ev.getLevel(),LEVEL_INFO)
         @Assert(ev.getRaw(),message.toArray())
         @Assert(ev.getRawLength(),message.size)
         @Assert(ev.getHost(),"some-server.some.domain")
@@ -97,12 +100,12 @@ class StructuredSyslogMessageTest {
         @Assert(ev.getProcessId(),"qtp583592918-80437")
 
         ev.setDateTimeFormatter(DateTimeFormat.RFC3339.format)
-        ev.setLevel(3)
+        ev.setLevel(LEVEL_ERROR)
         ev.setHost("changehost")
         ev.setMessage(change_message)
 
         @Assert(ev.getDateTimeFormatter().format,DateTimeFormat.RFC3339.format)
-        @Assert(ev.getLevel(),3)
+        @Assert(ev.getLevel(),LEVEL_ERROR)
         @Assert(ev.getHost(),"changehost")
         @Assert(ev.getMessage(),change_message)
 
