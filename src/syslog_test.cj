@@ -193,17 +193,6 @@ class SyslogTest {
     }
 
     @TestCase
-    func testDestory() {
-        let tcp = Syslog.getInstance(TCP).getOrThrow()
-        Syslog.destroyInstance(tcp)
-        @Assert(!Syslog.exists(TCP))
-
-        @Assert(Syslog.exists(UDP))
-        Syslog.destroyInstance(UDP)
-        @Assert(!Syslog.exists(UDP))
-    }
-
-    @TestCase
     func testSyslogServer() {
         @Assert(SyslogServer.exists(TCP),true)
         @Assert(SyslogServer.exists(UDP),true)
@@ -225,7 +214,6 @@ class SyslogTest {
     func testUdpServer() {
         var port = 30005u16
         var host = "127.0.0.1"
-        Syslog.initialize()
 
         var testudpserverconfig = UDPNetSyslogServerConfig(host, port)
         @Assert(testudpserverconfig.getMaxMessageSize(),SYSLOG_BUFFER_SIZE)
@@ -322,6 +310,17 @@ class SyslogTest {
 
         AbstractSyslogServer.handleException(testSession,server,None, SyslogRuntimeException("testhandleException."))
         testSession.removeAttribute(addstring) 
+    }
+
+    @TestCase
+    func testDestory() {
+        let tcp = Syslog.getInstance(TCP).getOrThrow()
+        Syslog.destroyInstance(tcp)
+        @Assert(!Syslog.exists(TCP))
+
+        @Assert(Syslog.exists(UDP))
+        Syslog.destroyInstance(UDP)
+        @Assert(!Syslog.exists(UDP))
     }
 }
 
