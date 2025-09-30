@@ -3,8 +3,8 @@
 </div>
 <p align="center">
 <img alt="" src="https://img.shields.io/badge/release-v0.0.1-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjc-v0.55.3-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjcov--brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjc-v0.57.3-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjcov-84.6%25-brightgreen" style="display: inline-block;" />
 </p>
 
 ## <img alt="" src="./doc/readme-image/readme-icon-introduction.png" style="display: inline-block;" width=3%/> 介绍
@@ -31,12 +31,12 @@ Syslog4cj 是一个用于处理系统日志（Syslog）的库，它提供了丰�
 │  └─server     #服务端
 │     ├─common  #服务端的通用接口定义
 │     └─impl    #服务端的主要实现
-└─doc           #
+└─doc           #用户手册和库中使用到的图片
 
 ```
 主要文件夹说明：
 
-- doc：
+- doc：用户手册和库中使用到的图片。
 - src：主要源代码
 
 ### 接口说明
