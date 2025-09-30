@@ -1,0 +1,11 @@
+[
+    {
+        "Name": "syslog4j",
+        "License": "LGPL",
+        "License File": "LICENSE",
+        "Version Number": "v0.9.61",
+        "Owner": "Graylog Labs",
+        "Upstream URL": "https://github.com/graylog-labs/syslog4j-graylog2",
+        "Description": "Syslog4j provides client and server implementations of the BSD Syslog protocol (RFC 3164) and the structured syslog protocol (RFC Draft). This fork is maintained by Graylog Labs for use in Graylog."
+    }
+]
