@@ -1,0 +1,7 @@
+[workspace]
+  members = ["tcp", "udp", "tls"]
+  build-members = ["tcp", "udp", "tls"]
+  test-members = ["tcp", "udp", "tls"]
+
+[dependencies]
+  syslog4cj = { path = "../" }
