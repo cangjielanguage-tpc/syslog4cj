@@ -2,11 +2,23 @@ package syslog4cj.impl.backlog
 
 import syslog4cj.common.SyslogIF
 
+/**
+ * 将积压日志输出到标准错误流 (stderr) 的处理器\n
+ * 当 Syslog 服务不可用时，将日志消息重定向到系统标准错误输出。
+ */
 public class StdErrSyslogBackLogHandler <: AbstractSyslogBackLogHandler {
+    /**
+     * 创建处理器（默认附加原因信息）
+     */
     public init() {
         this(true)
     }
 
+    /**
+     * 创建处理器
+     * 
+     * @param appendReason 是否在日志中附加原因信息
+     */
     public init(appendReason: Bool) {
         this.appendReason = appendReason
     }

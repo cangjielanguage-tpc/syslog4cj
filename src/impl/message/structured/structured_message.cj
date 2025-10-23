@@ -6,21 +6,57 @@ import std.collection.Map
 import std.collection.HashMap
 import std.overflow.WrappingOp
 
+/**
+ * RFC 5424 结构化 Syslog 消息实现类\n
+ * 实现符合 RFC 5424 标准的结构化日志消息格式，
+ * 支持消息 ID、结构化数据和消息体三部分。
+ */
 public class StructuredSyslogMessage <: StructuredSyslogMessageIF & ToString & Hashable & Equatable<StructuredSyslogMessage> {
+    /**
+     * 空结构化数据前缀（表示无结构化数据）
+     */
     public static let EMPTY_STRUCTURED_DATA_PREFIX = "- - "
+    
+    /**
+     * 空结构化数据前缀长度
+     */
     public static let EMPTY_STRUCTURED_DATA_PREFIX_LENGTH = EMPTY_STRUCTURED_DATA_PREFIX.size
 
+    /**
+     * 消息标识符（MSGID）
+     */
     private let messageId: String
+    
+    /**
+     * 进程标识符（PROCID）
+     */
     private let procId: String
+    
+    /**
+     * 结构化数据
+     */
     private let structuredData: HashMap<String, HashMap<String, String>>
+    
+    /**
+     * 消息体（MSG）
+     */
     private let message: String
 
+    /**
+     * 从字符串解析结构化 Syslog 消息
+     * 
+     * @param syslogMessageStr 符合 RFC 5424 格式的字符串
+     * @return 解析后的结构化消息对象
+     * @throws IllegalArgumentException 格式无效时抛出
+     */
     public static func fromString(syslogMessageStr: String): StructuredSyslogMessage {
+        // 处理空结构化数据情况
         if (syslogMessageStr.startsWith(EMPTY_STRUCTURED_DATA_PREFIX)) {
             return StructuredSyslogMessage("", "", HashMap<String, HashMap<String, String>>(),
                 syslogMessageStr[EMPTY_STRUCTURED_DATA_PREFIX_LENGTH..])
         }
 
+        // 定位结构化数据开始位置
         var start = syslogMessageStr.indexOf("[").getOrThrow {
             IllegalArgumentException("Invalid Syslog string format: " + syslogMessageStr)
         }
@@ -102,7 +138,14 @@ public class StructuredSyslogMessage <: StructuredSyslogMessageIF & ToString & H
         return StructuredSyslogMessage(messageId, "", structuredData, message)
     }
 
+    /**
+     * 移除转义字符
+     * 
+     * @param str 原始字符串
+     * @return 移除转义后的字符串
+     */
     private static func unescape(str: String): String {
+        // 优化：无转义字符直接返回
         if (!str.contains("\\")) {
             return str
         }
@@ -117,15 +160,25 @@ public class StructuredSyslogMessage <: StructuredSyslogMessageIF & ToString & H
         return sb.toString()
     }
 
+    /**
+     * 在字符串中查找指定字符（跳过转义字符）
+     * 
+     * @param data 目标字符串
+     * @param start 起始位置
+     * @param chars 要查找的字符集合
+     * @return 匹配位置（未找到返回 None）
+     */
     public static func matchChar(data: String, start: Int64, chars: String): ?Int64 {
         var ptr = start
         while (ptr < data.size) {
+            // 跳过转义字符
             if (data[ptr] == b'\\') {
                 ptr++
                 ptr++
                 continue
             }
 
+            // 检查是否匹配目标字符
             for (r in chars) {
                 if (data[ptr] == r) {
                     return ptr
@@ -137,6 +190,12 @@ public class StructuredSyslogMessage <: StructuredSyslogMessageIF & ToString & H
         return None
     }
 
+    /**
+     * 检查字符串是否为可打印 ASCII 字符
+     * 
+     * @param value 待检查字符串
+     * @return true=全部字符在33-126范围内
+     */
     public static func isAsciiPrintable(value: String): Bool {
         for (r in value) {
             if (r < 33 || r > 126) {
@@ -146,6 +205,12 @@ public class StructuredSyslogMessage <: StructuredSyslogMessageIF & ToString & H
         return true
     }
 
+    /**
+     * 空值保护（转为 NILVALUE）
+     * 
+     * @param value 原始值
+     * @return 非空值原样返回，空值返回 "-"
+     */
     public static func nilProtect(value: String): String {
         if (value.isAsciiBlank()) {
             return STRUCTURED_DATA_NILVALUE
@@ -153,8 +218,15 @@ public class StructuredSyslogMessage <: StructuredSyslogMessageIF & ToString & H
         return value
     }
 
+    /**
+     * 对结构化数据值进行转义
+     * 
+     * @param sb 字符串构建器
+     * @param value 需要转义的值
+     */
     public static func sdEscape(sb: StringBuilder, value: String) {
         for (r in value.runes()) {
+            // 转义特殊字符：", \, ]
             if (r == r'"' || r == r'\\' || r == r']') {
                 sb.append("\\")
             }
@@ -162,6 +234,14 @@ public class StructuredSyslogMessage <: StructuredSyslogMessageIF & ToString & H
         }
     }
 
+    /**
+     * 创建结构化消息实例
+     * 
+     * @param messageId 消息标识符
+     * @param procId 进程标识符
+     * @param structuredData 结构化数据
+     * @param message 消息体
+     */
     public init(
         messageId: String,
         procId: String,
@@ -174,6 +254,12 @@ public class StructuredSyslogMessage <: StructuredSyslogMessageIF & ToString & H
         this.message = message
     }
 
+    /**
+     * 生成符合 RFC 5424 的消息字符串
+     * 
+     * @return 格式化的完整消息
+     * @throws IllegalArgumentException 消息ID或参数名无效时抛出
+     */
     public override func createMessage(): String {
         if (!isAsciiPrintable(getMessageId())) {
             throw IllegalArgumentException("Invalid message id: " + getMessageId())
@@ -192,26 +278,27 @@ public class StructuredSyslogMessage <: StructuredSyslogMessageIF & ToString & H
             sb.append(STRUCTURED_DATA_EMPTY_VALUE)
         }
 
-        for ((sdId, sdParams) in getStructuredData()) {
-            if (sdId.isAsciiBlank() || !isAsciiPrintable(sdId)) {
-                throw IllegalArgumentException("Invalid structured data id: " + sdId)
-            }
-
-            sb.append("[")
-            sb.append(sdId)
-
-            for ((name, value) in sdParams) {
-                if (sdId.isAsciiBlank() || !isAsciiPrintable(name)) {
-                    throw IllegalArgumentException("Invalid structured data parameter name: " + name)
+            for ((sdId, sdParams) in getStructuredData()) {
+                if (sdId.isAsciiBlank() || !isAsciiPrintable(sdId)) {
+                    throw IllegalArgumentException("Invalid structured data id: " + sdId)
                 }
 
-                sb.append(" ")
-                sb.append(name)
-                sb.append('="')
-                sdEscape(sb, value)
-                sb.append('"')
-            }
-            sb.append("]")
+                sb.append("[")
+                sb.append(sdId)
+
+                for ((name, value) in sdParams) {
+                    // 验证参数名
+                    if (sdId.isAsciiBlank() || !isAsciiPrintable(name)) {
+                        throw IllegalArgumentException("Invalid structured data parameter name: " + name)
+                    }
+
+                    sb.append(" ")
+                    sb.append(name)
+                    sb.append('="')
+                    sdEscape(sb, value)
+                    sb.append('"')
+                }
+                sb.append("]")
         }
 
         if (!getMessage().isEmpty()) {
@@ -222,22 +309,47 @@ public class StructuredSyslogMessage <: StructuredSyslogMessageIF & ToString & H
         return sb.toString()
     }
 
+    /**
+     * 获取消息标识符（MSGID）
+     * 
+     * @return 消息ID
+     */
     public func getMessageId() {
         return this.messageId
     }
 
+    /**
+     * 获取结构化数据
+     * 
+     * @return 结构化数据映射
+     */
     public func getStructuredData() {
         return this.structuredData
     }
 
+    /**
+     * 获取消息体（MSG）
+     * 
+     * @return 消息内容
+     */
     public func getMessage() {
         return this.message
     }
 
+    /**
+     * 获取进程标识符（PROCID）
+     * 
+     * @return 进程ID
+     */
     public func getProcId() {
         return procId
     }
 
+    /**
+     * 计算哈希值
+     * 
+     * @return 基于消息内容和结构化数据的哈希值
+     */
     public override func hashCode(): Int64 {
         let prime = 31
         var result = 1
@@ -257,10 +369,21 @@ public class StructuredSyslogMessage <: StructuredSyslogMessageIF & ToString & H
         return result
     }
 
+    /**
+     * 比较两个消息是否相等
+     * 
+     * @param right 比较对象
+     * @return true=消息内容和结构化数据完全相等
+     */
     public operator override func ==(right: StructuredSyslogMessage) {
         return message == right.message && messageId == right.messageId && structuredData == right.structuredData
     }
 
+    /**
+     * 转换为字符串表示（同 createMessage()）
+     * 
+     * @return 格式化后的消息字符串
+     */
     public override func toString() {
         return createMessage()
     }

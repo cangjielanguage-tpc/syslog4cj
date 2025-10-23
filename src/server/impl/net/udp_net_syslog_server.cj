@@ -11,12 +11,24 @@ import std.net.SocketException
 import std.net.IPAddress
 import std.io.IOException
 
+/**
+ * UDP Syslog 服务器实现类
+ */
 public class UDPNetSyslogServer <: AbstractSyslogServer {
+    /**
+     * UDP 套接字
+     */
     protected var ds: ?UdpSocket = None
 
+    /**
+     * 初始化服务器（空实现）
+     */
     public func initialize(): Unit {
     }
 
+    /**
+     * 关闭服务器
+     */
     public func shutdown() {
         super.shutdown()
 
@@ -29,6 +41,11 @@ public class UDPNetSyslogServer <: AbstractSyslogServer {
         }
     }
 
+    /**
+     * 创建 UDP 套接字
+     * 
+     * @return 绑定的 UDP 套接字
+     */
     protected func createUdpSocket(): UdpSocket {
         var udpSocket: ?UdpSocket = None
 
@@ -48,6 +65,9 @@ public class UDPNetSyslogServer <: AbstractSyslogServer {
         return udpSocket.getOrThrow()
     }
 
+    /**
+     * 服务器主循环
+     */
     public func run() {
         try {
             this.ds = createUdpSocket()
@@ -81,6 +101,11 @@ public class UDPNetSyslogServer <: AbstractSyslogServer {
         handleDestroy(this)
     }
 
+    /**
+     * 获取缓冲区大小
+     * 
+     * @return 接收缓冲区大小（字节）
+     */
     private func syslogBufferSize() {
         if (getConfig() is UDPNetSyslogServerConfig) {
             return (getConfig() as UDPNetSyslogServerConfig).getOrThrow().getMaxMessageSize()

@@ -21,11 +21,30 @@ import std.io.IOException
 import std.io.InputStream
 import std.collection.concurrent.ConcurrentHashMap
 
+/**
+ * TCP Syslog 服务器实现
+ */
 public open class TCPNetSyslogServer <: AbstractSyslogServer {
+    /**
+     * TCP 服务器套接字
+     */
     protected var serverSocket: ?TcpServerSocket = None
+    
+    /**
+     * TCP 专用配置
+     */
     protected var tcpNetSyslogServerConfig: ?TCPNetSyslogServerConfigIF = None
+    
+    /**
+     * 活动会话映射（套接字 -> 会话）
+     */
     protected let sessions = ConcurrentHashMap<TcpSocket, Session>()
 
+    /**
+     * 初始化 TCP 服务器
+     * 
+     * @throws SyslogRuntimeException 配置类型不匹配时抛出
+     */
     public open func initialize(): Unit {
         if (let Some(config: TCPNetSyslogServerConfigIF) <- this.syslogServerConfig) {
             if (config.getBacklog() < 1) {
@@ -37,6 +56,9 @@ public open class TCPNetSyslogServer <: AbstractSyslogServer {
         }
     }
 
+    /**
+     * 关闭服务器
+     */
     public func shutdown(): Unit {
         super.shutdown()
         try {
@@ -60,6 +82,11 @@ public open class TCPNetSyslogServer <: AbstractSyslogServer {
         }
     }
 
+    /**
+     * 创建服务器套接字
+     * 
+     * @return 绑定的 TCP 服务器套接字
+     */
     protected func createServerSocket(): TcpServerSocket {
         var newServerSocket: ?TcpServerSocket = None
 
@@ -79,6 +106,9 @@ public open class TCPNetSyslogServer <: AbstractSyslogServer {
         return newServerSocket.getOrThrow()
     }
 
+    /**
+     * 服务器主循环
+     */
     public func run(): Unit {
         try {
             this.serverSocket = createServerSocket()
@@ -133,10 +163,23 @@ public open class TCPNetSyslogServer <: AbstractSyslogServer {
         handleDestroy(this)
     }
 
+    /**
+     * 创建套接字处理器工厂方法
+     * 
+     * @param session 会话对象
+     * @param server 服务器实例
+     * @param socket 客户端套接字
+     * @return 套接字处理器实例
+     */
     protected open func createSocketHandler(session: Session, server: SyslogServerIF, socket: TcpSocket): TCPNetSyslogSocketHandler {
         return TCPNetSyslogSocketHandler(session, server, socket)
     }
 
+    /**
+     * 处理新套接字连接
+     * 
+     * @param socket 客户端套接字
+     */
     protected func handleSocket(socket: TcpSocket) {
         let session = Session()
         sessions.put(socket, session)
@@ -148,12 +191,37 @@ public open class TCPNetSyslogServer <: AbstractSyslogServer {
     }
 }
 
+/**
+ * TCP Syslog 套接字处理器
+ */
 public open class TCPNetSyslogSocketHandler {
+    /**
+     * 关联的服务器实例
+     */
     protected let server: SyslogServerIF
+    
+    /**
+     * 客户端套接字
+     */
     protected let socket: TcpSocket
+    
+    /**
+     * 客户端会话
+     */
     protected let session: Session
+    
+    /**
+     * 客户端地址
+     */
     protected let remote: SocketAddress
 
+    /**
+     * 创建套接字处理器
+     * 
+     * @param session 会话对象
+     * @param server 服务器实例
+     * @param socket 客户端套接字
+     */
     public TCPNetSyslogSocketHandler(session: Session, server: SyslogServerIF, socket: TcpSocket) {
         this.session = session
         this.server = server
@@ -161,10 +229,18 @@ public open class TCPNetSyslogSocketHandler {
         this.remote = socket.remoteAddress
     }
 
+    /**
+     * 获取输入流
+     * 
+     * @return 套接字输入流
+     */
     protected open func getInputStream(): InputStream {
         return socket
     }
 
+    /**
+     * 处理连接的主方法
+     */
     public func run() {
         var timeout = false
 

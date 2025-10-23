@@ -1,0 +1,9 @@
+var searchData=
+[
+  ['net_5fsyslog_5fconfig_5ftest_2ecj_0',['net_syslog_config_test.cj',['../net__syslog__config__test_8cj.html',1,'']]],
+  ['nextsequence_1',['nextSequence',['../classsyslog4cj_1_1impl_1_1message_1_1modifier_1_1sequential_1_1SequentialSyslogMessageModifier.html#a0707513d16a2410bc5d0f5900a4f34fa',1,'syslog4cj::impl::message::modifier::sequential::SequentialSyslogMessageModifier']]],
+  ['nilprotect_2',['nilProtect',['../classsyslog4cj_1_1impl_1_1message_1_1structured_1_1StructuredSyslogMessage.html#a4a63b67a84116317b187578f5aa7e960',1,'syslog4cj::impl::message::structured::StructuredSyslogMessage']]],
+  ['notice_3',['notice',['../interfacesyslog4cj_1_1common_1_1SyslogIF.html#aa77dfa472b65e8d0aa240cba6c5dec6c',1,'syslog4cj.common.SyslogIF.notice(String message):Unit'],['../interfacesyslog4cj_1_1common_1_1SyslogIF.html#a4c162cec71d2b88d2c02863344fee2d7',1,'syslog4cj.common.SyslogIF.notice(SyslogMessageIF message):Unit'],['../classsyslog4cj_1_1impl_1_1AbstractSyslog.html#a0bbc80780c16f985713807f779973706',1,'syslog4cj.impl.AbstractSyslog.notice(String message)'],['../classsyslog4cj_1_1impl_1_1AbstractSyslog.html#aa73bb17f27c37f01ad27aa3b0bfb0382',1,'syslog4cj.impl.AbstractSyslog.notice(SyslogMessageIF message)'],['../classsyslog4cj_1_1impl_1_1multiple_1_1MultipleSyslog.html#a61861e9f4814a3c6c5bbb125f85ddcf7',1,'syslog4cj.impl.multiple.MultipleSyslog.notice(String message)'],['../classsyslog4cj_1_1impl_1_1multiple_1_1MultipleSyslog.html#aa39be74c88767c30e4f937fc83d8ca95',1,'syslog4cj.impl.multiple.MultipleSyslog.notice(SyslogMessageIF message)']]],
+  ['null_5fsyslog_5fbacklog_5fhandler_2ecj_4',['null_syslog_backlog_handler.cj',['../null__syslog__backlog__handler_8cj.html',1,'']]],
+  ['nullsyslogbackloghandler_5',['NullSyslogBackLogHandler',['../classsyslog4cj_1_1impl_1_1backlog_1_1NullSyslogBackLogHandler.html',1,'syslog4cj::impl::backlog']]]
+];

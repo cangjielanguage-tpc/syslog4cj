@@ -21,6 +21,7 @@ public class SyslogServer {
 
     protected static var instances: HashMap<String, SyslogServerIF> = HashMap<String, SyslogServerIF>()
 
+    /**构造函数*/
     static init() {
         initialize()
     }
