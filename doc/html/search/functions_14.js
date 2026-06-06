@@ -1,4 +1,0 @@
-var searchData=
-[
-  ['up_0',['up',['../interfacesyslog4cj_1_1common_1_1SyslogBackLogHandlerIF.html#a411d7da319a5153584b85173c735633a',1,'syslog4cj.common.SyslogBackLogHandlerIF.up()'],['../classsyslog4cj_1_1impl_1_1backlog_1_1NullSyslogBackLogHandler.html#a8dd53c6ed4c0cf0f4349dc943a0fc829',1,'syslog4cj.impl.backlog.NullSyslogBackLogHandler.up()'],['../classsyslog4cj_1_1impl_1_1backlog_1_1StdErrSyslogBackLogHandler.html#aa1c01c2c26ec2eb34d0e7f6a1e0a5f1c',1,'syslog4cj.impl.backlog.StdErrSyslogBackLogHandler.up()'],['../classsyslog4cj_1_1impl_1_1backlog_1_1StdOutSyslogBackLogHandler.html#a2cd52179447546e26bb385c33f2a7060',1,'syslog4cj.impl.backlog.StdOutSyslogBackLogHandler.up()'],['../classsyslog4cj_1_1impl_1_1backlog_1_1SyslogBackLogHandler.html#ab5999bcb162a6feadc0f5a103efdcc9b',1,'syslog4cj.impl.backlog.SyslogBackLogHandler.up()']]]
-];
