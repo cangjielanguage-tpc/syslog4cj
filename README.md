@@ -41,9 +41,6 @@ Syslog4cj 是一个用于处理系统日志（Syslog）的库，它提供了丰�
 - example：使用示例
 - src：主要源代码
 
-### 接口说明
-
-主要类和函数接口说明，详见API 文档。
 
 ## <img alt="" src="./doc/readme-image/readme-icon-compile.png" style="display: inline-block;" width=3%/> 使用说明
 ### 编译构建(Win/Linux)
